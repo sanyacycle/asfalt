@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#f59e0b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="أسود الأسفلت">
+    <meta name="description" content="أسود الأسفلت - دليل إعلانات رحلات العودة في مصر: راجع فاضي، سواقين جامبو، عربيات ثلاجة مبردة، صندوق مقفول، ربع نقل ودبابة، ونقل أجهزة وحتة ع الماشي في جميع المحافظات.">
+    <meta name="keywords" content="راجع فاضي, سواقين جامبو, سواقين ثلاجات, عربيات ثلاجة, سواقين صندوق, صندوق مقفول, سواقين ربع نقل, دبابة, نقل بضائع, رحلة عودة, نقل عفش وأجهزة, القاهرة, الإسكندرية, المنوفية, الغردقة, الفيوم, سوهاج, الإسماعيلية, السويس, الدلتا, الصعيد">
+    <title>أسود الأسفلت | مشوارك ما يرجعش فاضي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+            line-height: 1.45;
+        }
+        .wrap { max-width: 780px; margin: 0 auto; padding: 0 14px; }
+
+        /* Top App Install Banner */
+        .install-bar {
+            background: #fef3c7;
+            border-bottom: 1px solid #fde68a;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #78350f;
+        }
+        .install-btn {
+            background: #0f172a;
+            color: #fbbf24;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Header */
+        header {
+            background: #ffffff;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding: 11px 0;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .brand-app-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: #0f172a;
+            color: #f59e0b;
+            border: 2px solid #f59e0b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+        }
+        .brand-title { font-size: 20px; font-weight: 900; margin: 0; color: #0f172a; }
+        .ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; flex-shrink: 0; }
+        .brand-app-icon .ico { width: 22px; height: 22px; vertical-align: 0; }
+        .legal-link {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* Role Switcher Bar */
+        .role-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0 12px;
+        }
+        .role-tab {
+            padding: 13px 12px;
+            border-radius: 15px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.15s;
+        }
+        .role-tab.active-driver {
+            background: #f59e0b;
+            color: #0f172a;
+            border-color: #d97706;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+        }
+        .role-tab.active-cargo {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+        }
+
+        /* Live Ticker Without Prices */
+        .live-strip {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .dot-green {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #10b981;
+            flex-shrink: 0;
+        }
+
+        /* Dedicated Pages (Driver Page vs Cargo Page) */
+        .page-panel {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            margin-bottom: 16px;
+        }
+        .page-heading {
+            font-size: 18px;
+            font-weight: 900;
+            margin: 0 0 4px;
+            color: #0f172a;
+        }
+        .page-sub {
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            margin: 0 0 14px;
+        }
+
+        .field { margin-bottom: 11px; }
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 900;
+            margin-bottom: 5px;
+            color: #1e293b;
+        }
+        input, select {
+            font-family: inherit;
+            background: #ffffff;
+            color: #0f172a;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 14px;
+            font-weight: 700;
+            width: 100%;
+        }
+        input:focus, select:focus { outline: none; border-color: #f59e0b; }
+
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 560px) { .two-col { grid-template-columns: 1fr; } }
+
+        .gps-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+        .btn-gps {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1.5px solid #f59e0b;
+            border-radius: 12px;
+            padding: 0 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .gps-badge {
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            color: #065f46;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-top: 6px;
+            display: none;
+        }
+
+        /* Choice Pills */
+        .choice-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+        .choice-btn {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            color: #0f172a;
+            padding: 8px 13px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .choice-btn.active {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #78350f;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 13px;
+            border: none;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-gold { background: #f59e0b; color: #0f172a; }
+        .btn-navy { background: #0f172a; color: #ffffff; }
+        .btn-green { background: #059669; color: #ffffff; }
+
+        /* Matched Results Cards */
+        .section-title {
+            font-size: 17px;
+            font-weight: 900;
+            margin: 18px 0 10px;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .load-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 14px 16px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        }
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .route-title { font-size: 17px; font-weight: 900; color: #0f172a; }
+        .time-pill {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+        .card-sub {
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+        .card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .btn-nego {
+            background: #f59e0b;
+            color: #0f172a;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .price-block { text-align: left; }
+        .price-hint { font-size: 11px; color: #64748b; font-weight: 700; }
+        .price-val { font-size: 21px; font-weight: 900; color: #059669; line-height: 1.1; }
+
+        /* Footer */
+        footer {
+            background: #f8fafc;
+            border-top: 1.5px solid #e2e8f0;
+            padding: 14px;
+            font-size: 11px;
+            color: #475569;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            z-index: 50;
+        }
+        .modal.open { display: flex; align-items: flex-start; overflow-y: auto; }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 540px;
+            max-height: calc(100vh - 24px);
+            max-height: calc(100dvh - 24px);
+            overflow-y: auto;
+            padding: 20px;
+            position: relative;
+        }
+        .x-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #f1f5f9;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        /* Live conversation inside the negotiation modal */
+        .chat-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:10px; max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+        .bubble { max-width:82%; padding:8px 11px; border-radius:14px; font-size:13px; font-weight:700; line-height:1.45; word-wrap:break-word; }
+        .bubble-them { align-self:flex-start; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; border-bottom-right-radius:4px; }
+        .bubble-me { align-self:flex-end; background:#fef3c7; border:1px solid #f59e0b; color:#78350f; border-bottom-left-radius:4px; }
+        .bubble-offer { font-weight:900; }
+        .bubble-sys { align-self:center; background:#dcfce7; border:1px solid #6ee7b7; color:#065f46; font-size:11px; font-weight:800; padding:5px 10px; border-radius:99px; text-align:center; }
+        .bubble-time { display:block; font-size:10px; font-weight:700; color:#64748b; margin-top:3px; }
+        .bubble-hidden { display:block; font-size:10px; font-weight:800; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:4px 6px; margin-top:5px; }
+        .chat-block { display:none; font-size:12px; font-weight:800; color:#991b1b; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; padding:9px 11px; margin-top:8px; line-height:1.7; }
+        .chat-input-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+        .chat-input-row input { padding:9px 11px; font-size:13px; }
+        .badge-agreed { background:#dcfce7; border:1px solid #6ee7b7; color:#065f46; font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px; }
+        .thread-card { cursor:pointer; }
+        .thread-last { font-size:12px; font-weight:800; color:#475569; margin-top:4px; }
+        .badge-own { background:#e0f2fe; border:1px solid #7dd3fc; color:#075985; font-size:11px; font-weight:900; padding:2px 9px; border-radius:99px; white-space:nowrap; }
+        .own-card { border-color:#f59e0b; box-shadow:0 3px 12px rgba(245,158,11,0.10); }
+        .own-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .btn-mini-danger { background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:10px; padding:8px 12px; font-family:inherit; font-size:12px; font-weight:900; cursor:pointer; }
+        .chip-note { font-size:11px; font-weight:700; color:#64748b; margin-top:5px; }
+        .filter-strip { background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:8px 12px; font-size:12px; font-weight:800; color:#92400e; display:none; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+
+        /* Splash: أول شاشة */
+        #splash { position: fixed; inset: 0; z-index: 90; overflow: hidden; display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(120% 70% at 50% 22%, #1b2a4a 0%, #0f172a 58%, #05090f 100%); transition: opacity .35s ease; }
+        #splash.hide { opacity: 0; }
+        .splash-road { position: absolute; left: 50%; bottom: 0; width: 190%; height: 46%; transform: translateX(-50%);
+            background: linear-gradient(#1c2b47, #0a1220);
+            clip-path: polygon(48.9% 0, 51.1% 0, 100% 100%, 0 100%); }
+        .splash-dash { position: absolute; left: 50%; bottom: 0; width: 13%; height: 46%; transform: translateX(-50%);
+            clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+            background-image: repeating-linear-gradient(to bottom, #fbbf24 0 22px, rgba(251,191,36,0) 22px 66px);
+            background-size: 100% 66px; animation: splashRoad .9s linear infinite; }
+        @keyframes splashRoad { from { background-position: 0 0; } to { background-position: 0 66px; } }
+        .splash-inner { position: relative; text-align: center; padding: 0 24px; margin-bottom: 6%; }
+        .splash-logo { width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 24px; background: #0f172a; color: #f59e0b;
+            border: 2px solid #f59e0b; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 14px 34px rgba(245,158,11,.28); animation: splashLogo .3s cubic-bezier(.2,.9,.2,1) both; }
+        .splash-logo .ico { width: 46px; height: 46px; }
+        @keyframes splashLogo { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+        .splash-title { font-size: 28px; font-weight: 900; color: #ffffff; animation: splashFade .3s .06s both; }
+        .splash-tag { font-size: 13px; font-weight: 800; color: #fbbf24; margin-top: 6px; animation: splashFade .3s .12s both; }
+        @keyframes splashFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .splash-bar { width: 132px; height: 3px; margin: 18px auto 0; border-radius: 99px; background: rgba(226,232,240,.18); overflow: hidden; }
+        .splash-bar span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #f59e0b, #fbbf24); animation: splashBar 1.2s linear forwards; }
+        @keyframes splashBar { from { width: 0; } to { width: 100%; } }
+        @media (prefers-reduced-motion: reduce) {
+            #splash .splash-dash, #splash .splash-logo, #splash .splash-title, #splash .splash-tag { animation: none !important; opacity: 1 !important; transform: none !important; }
+            #splash .splash-bar span { animation: none !important; width: 100%; }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- =======================================================
+         SPLASH: شاشة الافتتاح (تختفي أول ما Firebase يرد أو بعد 1.2 ثانية)
+         ======================================================= -->
+    <div id="splash" aria-hidden="true">
+        <div class="splash-road"><div class="splash-dash"></div></div>
+        <div class="splash-inner">
+            <div class="splash-logo"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5H13a1 1 0 0 1 1 1v9H2V6.5z"/><path d="M15 8h2.6c.4 0 .8.2 1 .5l3.1 3.6c.2.2.3.5.3.8V14a1 1 0 0 1-1 1h-6V8z"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+            <div class="splash-title">أسود الأسفلت</div>
+            <div class="splash-tag">مشوارك ما يرجعش فاضي</div>
+            <div class="splash-bar"><span></span></div>
+        </div>
+    </div>
+
+    <!-- Top App Install Banner -->
+    <div class="install-bar" id="installBar">
+        <span id="installLabel">📲 نزّل تطبيق «أسود الأسفلت» بأيقونته على موبايلك ببلاش</span>
+        <button class="install-btn" id="installBtn" onclick="installApp()">تثبيت التطبيق</button>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="wrap header-row">
+            <div class="brand" onclick="handleLogoTap()" title="أسود الأسفلت">
+                <div class="brand-app-icon"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5H13a1 1 0 0 1 1 1v9H2V6.5z"/><path d="M15 8h2.6c.4 0 .8.2 1 .5l3.1 3.6c.2.2.3.5.3.8V14a1 1 0 0 1-1 1h-6V8z"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+                <div>
+                    <h1 class="brand-title">أسود الأسفلت</h1>
+                </div>
+            </div>
+            <button class="legal-link" onclick="openModal('legalModal')">الشروط والأمان</button>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <!-- Switch Between Dedicated Driver Page & Dedicated Cargo Owner Page -->
+        <div class="role-switcher">
+            <button id="tabDriverPage" class="role-tab active-driver" onclick="showPage('driver')">
+                <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5H13a1 1 0 0 1 1 1v9H2V6.5z"/><path d="M15 8h2.6c.4 0 .8.2 1 .5l3.1 3.6c.2.2.3.5.3.8V14a1 1 0 0 1-1 1h-6V8z"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                <span>صفحة السائق</span>
+            </button>
+            <button id="tabCargoPage" class="role-tab" onclick="showPage('cargo')">
+                <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5zm0 2.2L6.4 7.6 12 10.4l5.6-2.8L12 4.7zM5 9.5v6.2l6 3v-6.2l-6-3zm14 0-6 3v6.2l6-3V9.5z"/></svg>
+                <span>صفحة صاحب البضاعة</span>
+            </button>
+        </div>
+
+        <!-- Live Deals Ticker WITHOUT Prices -->
+        <div class="live-strip">
+            <span class="dot-green"></span>
+            <span id="liveTickerText">مباشر: تم التوافق على نقلة (الغردقة ← القاهرة - مدينة نصر والمعادي) ✅</span>
+        </div>
+
+        <!-- =======================================================
+             DEDICATED PAGE 1: DRIVER PAGE (مكانه + GPS + نوع السيارة + امتى هيتحرك / راجع فاضي امتى)
+             ======================================================= -->
+        <section id="driverPage" class="page-panel">
+            <h2 class="page-heading">🚛 صفحة السائق</h2>
+            <p class="page-sub">اكتب مكانك ونوع عربيتك وامتى هتتحرك أو راجع فاضي عشان يجيلك الشغل المناسب في طريقك</p>
+
+            <div class="field">
+                <label>مكاني دلوقتي + تحديد الموقع بالـ GPS:</label>
+                <div class="gps-row">
+                    <input type="text" id="dLocInput" oninput="onFilterInput()" placeholder="مثال: الغردقة / المنوفية / القاهرة">
+                    <button type="button" class="btn-gps" onclick="captureGPS('dLocInput', 'dGpsStatus')">
+                        <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.5 7 13 7 13s7-7.5 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg> لقط GPS
+                    </button>
+                </div>
+                <div id="dGpsStatus" class="gps-badge"></div>
+            </div>
+
+            <div class="field">
+                <label>نوع السيارة:</label>
+                <div class="choice-group" id="dCarChoices">
+                    <button type="button" class="choice-btn active" onclick="selectDriverCar('جامبو', this)">جامبو</button>
+                    <button type="button" class="choice-btn" onclick="selectDriverCar('ثلاجة', this)">ثلاجة</button>
+                    <button type="button" class="choice-btn" onclick="selectDriverCar('صندوق', this)">صندوق</button>
+                    <button type="button" class="choice-btn" onclick="selectDriverCar('ربع نقل', this)">ربع نقل</button>
+                    <button type="button" class="choice-btn" onclick="selectDriverCar('تريلا / قلاب', this)">تريلا / قلاب</button>
+                </div>
+                <div class="chip-note">ده نوع عربيتك اللي هيتكتب في إعلانك.</div>
+            </div>
+
+            <div class="field">
+                <label>امتى هيتحرك أو راجع فاضي امتى؟</label>
+                <div class="choice-group" id="dWhenChoices">
+                    <button type="button" class="choice-btn active" onclick="selectDriverWhen('الآن', this)">الآن</button>
+                    <button type="button" class="choice-btn" onclick="selectDriverWhen('النهارده', this)">النهارده</button>
+                    <button type="button" class="choice-btn" onclick="selectDriverWhen('بكرة الصبح', this)">بكرة الصبح</button>
+                    <button type="button" class="choice-btn" onclick="selectDriverWhen('بكرة بالليل', this)">راجع فاضي بكرة بالليل</button>
+                </div>
+                <div class="chip-note">ده وقت تحركك اللي هيتكتب في إعلانك.</div>
+            </div>
+
+            <div class="two-col">
+                <div class="field">
+                    <label>راجع فاضي / طالع من فين:</label>
+                    <input type="text" id="dFromInput" oninput="onFilterInput()" placeholder="مثال: الغردقة / الفيوم">
+                </div>
+                <div class="field">
+                    <label>إلى فين / خط السير:</label>
+                    <input type="text" id="dToInput" oninput="onFilterInput()" placeholder="مثال: القاهرة (مدينة نصر / المعادي)">
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="field">
+                    <label>اسمك ورقم موبايلك:</label>
+                    <input type="tel" id="dPhoneInput" placeholder="010xxxxxxxx (مخفي لحد تأكيد الـ 50 ج.م)">
+                </div>
+                <div class="field">
+                    <label>السعر المطلوب (ج.م):</label>
+                    <input type="number" id="dPriceInput" placeholder="2500">
+                </div>
+            </div>
+
+            <label style="display:flex; align-items:flex-start; gap:8px; font-size:11px; font-weight:700; background:#f8fafc; padding:10px; border-radius:12px; margin-bottom:10px; cursor:pointer;">
+                <input type="checkbox" id="dConsent" checked style="width:18px; height:18px; margin-top:2px;">
+                <span>أوافق على الشروط القانونية، وأقر بأن المنصة دليل إعلاني تقني وليست مقاول نقل، وأتحمل مسؤولية العربية والبضاعة.</span>
+            </label>
+
+            <button type="button" class="btn-action btn-gold" onclick="publishDriverTrip()">
+                <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.7 7.2-5.6 5.6a1 1 0 0 1-1.4 0L6.9 12l1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></svg> سجّل رحلتي وربطها بالحمولات
+            </button>
+        </section>
+
+        <!-- =======================================================
+             DEDICATED PAGE 2: CARGO OWNER PAGE (نوع البضاعة + مكانه + GPS + العربية اللي محتاجها + من-إلى + المبلغ)
+             ======================================================= -->
+        <section id="cargoPage" class="page-panel hidden">
+            <h2 class="page-heading">📦 صفحة صاحب البضاعة</h2>
+            <p class="page-sub">اكتب نوع البضاعة ومكانك والـ GPS والعربية اللي محتاجها ومن فين لفين والمبلغ المناسب ليك</p>
+
+            <div class="field">
+                <label>نوع البضاعة:</label>
+                <div class="choice-group" id="cGoodsChoices">
+                    <button type="button" class="choice-btn active" onclick="selectCargoGoods('خضار وفواكه', this)">خضار وفواكه</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoGoods('مواد غذائية', this)">مواد غذائية</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoGoods('حديد', this)">حديد</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoGoods('أسمنت', this)">أسمنت</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoGoods('أجهزة / حتة ع الماشي', this)">أجهزة / حتة ع الماشي</button>
+                </div>
+                <div class="chip-note">ده نوع البضاعة اللي هيتكتب في طلبك.</div>
+            </div>
+
+            <div class="field">
+                <label>مكان البضاعة + تحديد الموقع بالـ GPS:</label>
+                <div class="gps-row">
+                    <input type="text" id="cLocInput" oninput="onFilterInput()" placeholder="مكان التحميل أو المحافظة">
+                    <button type="button" class="btn-gps" onclick="captureGPS('cLocInput', 'cGpsStatus')">
+                        <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.5 7 13 7 13s7-7.5 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg> لقط GPS
+                    </button>
+                </div>
+                <div id="cGpsStatus" class="gps-badge"></div>
+            </div>
+
+            <div class="field">
+                <label>العربية اللي محتاجها:</label>
+                <div class="choice-group" id="cNeedCarChoices">
+                    <button type="button" class="choice-btn active" onclick="selectCargoNeedCar('جامبو', this)">جامبو</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoNeedCar('ثلاجة', this)">ثلاجة</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoNeedCar('صندوق', this)">صندوق</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoNeedCar('ربع نقل', this)">ربع نقل</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoNeedCar('حتة ع الماشي', this)">حتة ع الماشي</button>
+                </div>
+                <div class="chip-note">ده نوع العربية اللي هيتكتب في طلبك.</div>
+            </div>
+
+            <div class="two-col">
+                <div class="field">
+                    <label>هتتنقل من فين:</label>
+                    <input type="text" id="cFromInput" oninput="onFilterInput()" placeholder="مثال: القاهرة / المنوفية">
+                </div>
+                <div class="field">
+                    <label>إلى فين:</label>
+                    <input type="text" id="cToInput" oninput="onFilterInput()" placeholder="مثال: الإسماعيلية / أسيوط">
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="field">
+                    <label>المبلغ المقترح للنقل (ج.م):</label>
+                    <input type="number" id="cAmountInput" oninput="renderMatchedItems()" placeholder="مثال: 2000">
+                </div>
+                <div class="field">
+                    <label>رقم موبايلك (مخفي لحد تأكيد الـ 50 ج.م):</label>
+                    <input type="tel" id="cPhoneInput" placeholder="010xxxxxxxx">
+                </div>
+            </div>
+
+            <label style="display:flex; align-items:flex-start; gap:8px; font-size:11px; font-weight:700; background:#f8fafc; padding:10px; border-radius:12px; margin-bottom:10px; cursor:pointer;">
+                <input type="checkbox" id="cConsent" checked style="width:18px; height:18px; margin-top:2px;">
+                <span>أوافق على الشروط القانونية، وأقر بأن المنصة دليل إعلاني تقني وليست مقاول نقل، وأتحمل مسؤولية البضاعة وفحص التراخيص.</span>
+            </label>
+
+            <button type="button" class="btn-action btn-navy" onclick="publishCargoRequest()">
+                <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 3.2 3 10.1a.7.7 0 0 0-.1 1.3l4.5 1.7 1.6 5.2a.7.7 0 0 0 1.2.3l2.4-3 4.3 3.1a.7.7 0 0 0 1.1-.4l3.6-14.3a.7.7 0 0 0-.9-.8zM9 12.4l8.8-6.6-7 8.4-.4 1.9L9 12.4z"/></svg> انشر طلب النقل واعرض العربيات المناسبة
+            </button>
+        </section>
+
+        <!-- Active filter + the poster's own ads -->
+        <div id="filterStrip" class="filter-strip"></div>
+        <div class="section-title" id="myAdsTitle" style="display:none;">
+            <span>📌 إعلانك الشغال</span>
+        </div>
+        <section id="myAdsList" class="cards-list"></section>
+
+        <!-- Dynamic Matching Results List -->
+        <div class="section-title">
+            <span id="resultsHeading">📦 الحمولات المتاحة ليك دلوقتي</span>
+            <button type="button" class="legal-link" onclick="resetSearchAndShowAll()">عرض الكل</button>
+        </div>
+        <section id="matchedCardsList" class="cards-list"></section>
+
+        <!-- Conversations on my own listings / on listings I am negotiating -->
+        <div class="section-title" id="threadsTitle" style="display:none;">
+            <span>💬 محادثاتك</span>
+        </div>
+        <section id="myThreadsList" class="cards-list"></section>
+    </main>
+
+    <!-- Footer Legal Protection -->
+    <footer>
+        <div>أسود الأسفلت — دليل إعلانات تشاركي لرحلات العودة في جميع محافظات مصر</div>
+        <div style="margin-top:4px; font-size:10px; color:#64748b;">
+            المنصة وسيلة ربط معلوماتي فقط وليست شركة شحن أو مقاول نقل، وجميع الاتفاقات وفحص التراخيص والبضائع تتم على مسؤولية الطرفين المباشرة.
+        </div>
+    </footer>
+
+    <!-- =======================================================
+         MODAL 1: Secret Negotiation + 50 EGP + Hidden Phone
+         ======================================================= -->
+    <div id="negoModal" class="modal">
+        <div class="modal-card">
+            <button class="x-btn" onclick="closeModal('negoModal')">&times;</button>
+            <h3 style="margin:0 0 6px; font-size:18px; font-weight:900;">🤝 تفاوض سري وإنهاء الاتفاق</h3>
+            <div id="negoBody"></div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL 2: Legal Terms
+         ======================================================= -->
+    <div id="legalModal" class="modal">
+        <div class="modal-card">
+            <button class="x-btn" onclick="closeModal('legalModal')">&times;</button>
+            <h3 style="margin:0 0 10px; font-size:18px; font-weight:900;">⚖️ الشروط القانونية وإخلاء المسؤولية</h3>
+            <div style="font-size:12px; color:#334155; display:flex; flex-direction:column; gap:8px;">
+                <p><b>1. طبيعة المنصة:</b> «أسود الأسفلت» لوحة إعلانات مبوبة تشاركية (نسخة تجريبية مجتمعية) لربط رحلات العودة الفارغة بأصحاب البضائع، وليست شركة نقل أو مقاول شحن أو وكيلاً بالعمولة وفقاً للقانون المصري.</p>
+                <p><b>2. مسؤولية البضاعة والتراخيص:</b> يقر السائق وصاحب البضاعة بمسؤوليتهما الكاملة (الجنائية والمدنية) عن مشروعية البضائع وخلوها من أي مواد محظورة أو مهربة، وفحص البطاقة الشخصية ورخص القيادة والتسيير قبل التحميل.</p>
+                <p><b>3. إخلاء المسؤولية:</b> لا تتحمل إدارة المنصة أي مسؤولية عن تلف أو عجز أو سرقة أو تأخير أو خلاف مالي، ويتم سداد أجرة النقل مباشرة بين الطرفين.</p>
+                <p><b>4. مساهمة تشغيل الأداة (50 ج.م):</b> مبلغ الـ 50 ج.م من السائق و50 ج.م من صاحب البضاعة هو رسوم استخدام البرمجية التقنية لفتح رقم الهاتف بعد التوافق السعري ولا يُسترد بعد كشف الرقم.</p>
+                <p><b>5. البيانات والـ GPS:</b> استخدامك للمنصة يعني موافقتك الصريحة على تسجيل بياناتك وموقعك الجغرافي وحركات التفاوض لخدمة الربط أو تقديمها للجهات الرسمية عند الطلب.</p>
+            </div>
+            <button type="button" class="btn-action btn-gold" style="margin-top:12px;" onclick="closeModal('legalModal')">فهمت وموافق ✅</button>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL: INSTALL TO HOME SCREEN
+         ======================================================= -->
+    <div id="installModal" class="modal">
+        <div class="modal-card" style="max-width:460px;">
+            <button class="x-btn" onclick="closeModal('installModal')">&times;</button>
+            <h3 style="margin:0 0 10px; font-size:18px; font-weight:900;">📲 تثبيت «أسود الأسفلت»</h3>
+            <div id="installBody"></div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL: ADMIN GATE (password setup / unlock / change)
+         ======================================================= -->
+    <div id="adminGateModal" class="modal" style="z-index: 60;">
+        <div class="modal-card" style="max-width:440px;">
+            <button class="x-btn" onclick="closeModal('adminGateModal')">&times;</button>
+            <h3 id="gateTitle" style="margin:0 0 10px; font-size:18px; font-weight:900;">🔐 لوحة الإدارة</h3>
+            <div id="gateBody"></div>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL 3: HIDDEN OWNER ADMIN PANEL (SECRET CODE ONLY)
+         ======================================================= -->
+    <div id="secretAdminModal" class="modal">
+        <div class="modal-card">
+            <button class="x-btn" onclick="closeModal('secretAdminModal')">&times;</button>
+            <h3 style="margin:0 0 4px; font-size:18px; font-weight:900;">🔐 لوحة الإدارة السرية + قراءة السوق</h3>
+            <div style="font-size:11px; color:#64748b; font-weight:700; margin-bottom:12px;">
+                أي تعديل هنا يسمّع فوراً على التطبيق ويُرسل لشيت جوجل مجاناً مدى الحياة.
+            </div>
+
+            <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:14px; padding:12px; margin-bottom:12px;">
+                <div style="font-size:13px; font-weight:900; color:#92400e; margin-bottom:4px;">🧠 قراءة السوق والتعديلات المقترحة:</div>
+                <div id="aiInsightsText" style="font-size:12px; color:#78350f; font-weight:700;"></div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:13px; font-weight:900;">🩺 صحة التطبيق (قراءة فقط)</span>
+                    <span class="time-pill" id="healthUpdated">—</span>
+                </div>
+                <div id="healthGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+                <div id="healthInstall" style="font-size:11px; font-weight:800; color:#475569; margin-top:8px;"></div>
+                <div style="font-size:13px; font-weight:900; margin:12px 0 6px;">محاولات مرفوضة في الشات (أرقام / سب):</div>
+                <div id="healthBlocked" style="max-height:170px; overflow-y:auto; font-size:11px;"></div>
+                <div style="font-size:13px; font-weight:900; margin:12px 0 6px;">آخر الأخطاء:</div>
+                <div id="healthErrors" style="max-height:170px; overflow-y:auto; font-size:11px;"></div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; margin-bottom:12px;">
+                <div class="two-col">
+                    <div class="field">
+                        <label>رقم فودافون كاش:</label>
+                        <input type="text" id="admVoda">
+                    </div>
+                    <div class="field">
+                        <label>حساب إنستا باي:</label>
+                        <input type="text" id="admInsta">
+                    </div>
+                </div>
+                <div class="two-col">
+                    <div class="field">
+                        <label>كلمة سر الإدارة:</label>
+                        <button type="button" class="btn-action btn-navy" style="width:100%; padding:10px 12px; font-size:12px;" onclick="openGate('change')">تغيير كلمة السر</button>
+                    </div>
+                    <div class="field">
+                        <label>رابط Google Sheet Webhook:</label>
+                        <input type="text" id="admHook" placeholder="https://script.google.com/macros/s/...">
+                    </div>
+                </div>
+                <div style="font-size:11px; font-weight:700; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 10px; margin-bottom:10px; line-height:1.6;">
+                    🔓 القفل ده على الموبايل ده بس: كلمة السر متخزنة مشفرة على الجهاز نفسه، وأي حد يقرا كود الصفحة يقدر يعدي القفل. متحطش فيها أسرار.
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-action btn-gold" style="width:auto; padding:8px 14px; font-size:12px;" onclick="saveAdminSettings()">حفظ فوراً</button>
+                    <button type="button" class="btn-action btn-navy" style="width:auto; padding:8px 14px; font-size:12px;" onclick="copySheetCode()">نسخ كود Google Sheet + التقرير</button>
+                </div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; margin-bottom:12px;">
+                <div style="font-size:13px; font-weight:900; margin-bottom:6px;">العروض النشطة:</div>
+                <div id="admItemsList" style="max-height:130px; overflow-y:auto; font-size:12px;"></div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; margin-bottom:12px;">
+                <div style="font-size:13px; font-weight:900; margin-bottom:6px;">طلبات فتح الأرقام (بعد الاتفاق):</div>
+                <div id="admRequestsList" style="max-height:130px; overflow-y:auto; font-size:12px;"></div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span style="font-size:13px; font-weight:900;">سجل الحركات:</span>
+                    <button type="button" class="install-btn" onclick="exportCSV()">تحميل Excel</button>
+                </div>
+                <div id="admLogsList" style="max-height:130px; overflow-y:auto; font-size:11px; color:#334155;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Custom SVG App Icon + PWA Manifest so when saved to phone home screen it shows a crisp app icon
+        (function setupAppIconAndPWA() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="115" fill="#0f172a"/>
+                <rect x="20" y="20" width="472" height="472" rx="98" fill="none" stroke="#f59e0b" stroke-width="14"/>
+                <path d="M96 318h256c14 0 26-12 26-26V178c0-14-12-26-26-26H96c-14 0-26 12-26 26v114c0 14 12 26 26 26zm282-12h38c14 0 26-12 26-26v-54l-42-48h-22v128z" fill="#f59e0b"/>
+                <circle cx="152" cy="346" r="38" fill="#ffffff" stroke="#0f172a" stroke-width="10"/>
+                <circle cx="364" cy="346" r="38" fill="#ffffff" stroke="#0f172a" stroke-width="10"/>
+                <path d="M110 416h292" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-dasharray="36 22"/>
+            </svg>`;
+            const iconDataUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgIcon)));
+
+            const fav = document.createElement("link");
+            fav.rel = "icon";
+            fav.href = iconDataUrl;
+            document.head.appendChild(fav);
+
+            const appleTouch = document.createElement("link");
+            appleTouch.rel = "apple-touch-icon";
+            appleTouch.href = iconDataUrl;
+            document.head.appendChild(appleTouch);
+
+            // أيقونات PNG حقيقية للـ manifest، مرسومة من نفس شعار العربية
+            function pngIcon(size, padRatio) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            const c = document.createElement("canvas");
+                            c.width = size; c.height = size;
+                            const ctx = c.getContext("2d");
+                            ctx.fillStyle = "#0f172a";
+                            ctx.fillRect(0, 0, size, size);
+                            const inner = Math.round(size * (1 - padRatio * 2));
+                            const off = Math.round((size - inner) / 2);
+                            ctx.drawImage(img, off, off, inner, inner);
+                            resolve(c.toDataURL("image/png"));
+                        } catch (e) { resolve(""); }
+                    };
+                    img.onerror = () => resolve("");
+                    img.src = iconDataUrl;
+                });
+            }
+
+            function buildManifest(icons) {
+                const start = location.href.split("#")[0];
+                const scope = location.href.replace(/[^/]*$/, "");
+                return {
+                    id: start,
+                    name: "أسود الأسفلت",
+                    short_name: "أسود الأسفلت",
+                    description: "دليل إعلانات رحلات العودة في مصر — راجع فاضي، حمولات، وتفاوض جوه التطبيق.",
+                    lang: "ar",
+                    dir: "rtl",
+                    start_url: start,
+                    scope: scope,
+                    display: "standalone",
+                    orientation: "portrait",
+                    background_color: "#ffffff",
+                    theme_color: "#f59e0b",
+                    icons: icons
+                };
+            }
+
+            function attachManifest(json) {
+                const mLink = document.createElement("link");
+                mLink.rel = "manifest";
+                mLink.href = URL.createObjectURL(new Blob([json], { type: "application/manifest+json" }));
+                document.head.appendChild(mLink);
+            }
+
+            Promise.all([pngIcon(192, 0.06), pngIcon(512, 0.06), pngIcon(512, 0.22)]).then((res) => {
+                const p192 = res[0], p512 = res[1], pMask = res[2];
+                let icons = [];
+                if (p192) icons.push({ src: p192, sizes: "192x192", type: "image/png", purpose: "any" });
+                if (p512) icons.push({ src: p512, sizes: "512x512", type: "image/png", purpose: "any" });
+                if (pMask) icons.push({ src: pMask, sizes: "512x512", type: "image/png", purpose: "maskable" });
+                if (icons.length < 2) {
+                    icons = [
+                        { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+                        { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
+                    ];
+                }
+                attachManifest(JSON.stringify(buildManifest(icons)));
+                if (p192) appleTouch.href = p192;
+                updateInstallUI();
+            });
+
+            // service worker: بيفتح التطبيق من غير نت
+            if ("serviceWorker" in navigator && location.protocol !== "file:") {
+                navigator.serviceWorker.register("./asfalt-sw.js?shell=" + encodeURIComponent(location.pathname), { scope: "./" })
+                    .then((reg) => { window.__asfaltSW = reg; })
+                    .catch(() => {});
+            }
+
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                window.deferredPWAPrompt = e;
+                updateInstallUI();
+            });
+            window.addEventListener("appinstalled", () => {
+                window.__asfaltInstalled = true;
+                window.deferredPWAPrompt = null;
+                updateInstallUI();
+            });
+        })();
+
+        function isStandalone() {
+            return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+                || window.navigator.standalone === true
+                || window.__asfaltInstalled === true;
+        }
+
+        function isIOS() {
+            const ua = navigator.userAgent || "";
+            return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        }
+
+        function updateInstallUI() {
+            const bar = document.getElementById("installBar");
+            const btn = document.getElementById("installBtn");
+            const label = document.getElementById("installLabel");
+            const status = document.getElementById("healthInstall");
+            const installed = isStandalone();
+            if (bar) bar.style.display = installed ? "none" : "flex";
+            if (btn) btn.textContent = installed ? "متثبت ✅" : "تثبيت التطبيق";
+            if (label && installed) label.textContent = "📲 التطبيق متثبت على الموبايل ده";
+            if (status) status.textContent = "📲 التطبيق على الموبايل ده: " + (installed ? "متثبت ✅" : "مش متثبت");
+        }
+
+        function showInstallSteps() {
+            const body = document.getElementById("installBody");
+            if (!body) return;
+            if (isIOS()) {
+                body.innerHTML = `
+                    <div style="font-size:12px; font-weight:800; color:#475569; margin-bottom:10px; line-height:1.7;">آبل مش بتسمح للموقع يثبّت نفسه على الآيفون. الخطوات دي بتتعمل بإيدك مرة واحدة:</div>
+                    <ol style="margin:0 0 12px; padding-inline-start:18px; font-size:13px; font-weight:800; line-height:2;">
+                        <li>افتح التطبيق في متصفح <b>Safari</b> (مش جوه واتساب أو فيسبوك).</li>
+                        <li>اضغط زر المشاركة <b>⬆️</b> اللي تحت في النص.</li>
+                        <li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
+                        <li>اضغط <b>«إضافة»</b> فوق — الأيقونة هتنزل على شاشتك.</li>
+                    </ol>
+                    <div style="font-size:11px; font-weight:700; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 10px; line-height:1.7;">مفيش تثبيت بيحصل لوحده على الآيفون — لحد ما تعمل الخطوات دي، التطبيق هيفضل مفتوح في المتصفح بس.</div>`;
+            } else {
+                body.innerHTML = `
+                    <div style="font-size:12px; font-weight:800; color:#475569; margin-bottom:10px; line-height:1.7;">المتصفح ده مش بيدّي التطبيق يثبّت نفسه لوحده. اعملها من قائمة المتصفح:</div>
+                    <ol style="margin:0 0 12px; padding-inline-start:18px; font-size:13px; font-weight:800; line-height:2;">
+                        <li>اضغط <b>⋮</b> فوق في يمين المتصفح.</li>
+                        <li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
+                        <li>أكّد — الأيقونة هتنزل على شاشتك.</li>
+                    </ol>
+                    <div style="font-size:11px; font-weight:700; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 10px; line-height:1.7;">التطبيق مش متثبت لحد ما تخلص الخطوات دي.</div>`;
+            }
+            openModal("installModal");
+        }
+
+        function installApp() {
+            if (isStandalone()) {
+                alert("التطبيق متثبت على الموبايل ده بالفعل ✅");
+                return;
+            }
+            if (window.deferredPWAPrompt) {
+                const p = window.deferredPWAPrompt;
+                window.deferredPWAPrompt = null;
+                p.prompt();
+                if (p.userChoice && p.userChoice.then) p.userChoice.then(() => updateInstallUI()).catch(() => {});
+                return;
+            }
+            showInstallSteps();
+        }
+
+        // =====================================================================
+        //  طبقة البيانات: Firebase Realtime Database (نفس مشروع ثانية سيكل)
+        //  كل حاجة تحت asfalt/ ومفيش أي رقم موبايل بيتخزن هنا خالص.
+        // =====================================================================
+        const firebaseConfig = { databaseURL: "https://sanya-cycle-default-rtdb.europe-west1.firebasedatabase.app" };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        const ROOT = "asfalt";
+        const listingsRef = db.ref(ROOT + "/listings");
+        const threadsRef = db.ref(ROOT + "/threads");
+        const requestsRef = db.ref(ROOT + "/reveal_requests");
+        const logsRef = db.ref(ROOT + "/logs");
+
+        // ---------- التقاط الأخطاء: صامت تماماً، مفيش أي حاجة بتظهر للمستخدم ----------
+        const MAX_LOGS = 200;
+        const recentErrorSigs = {};
+        let trimmingLogs = false;
+
+        function logError(kind, message, source, line) {
+            try {
+                const msg = String(message || "").slice(0, 400);
+                if (!msg) return;
+                const sig = kind + "|" + msg;
+                const now = Date.now();
+                if (recentErrorSigs[sig] && now - recentErrorSigs[sig] < 5000) return;
+                recentErrorSigs[sig] = now;
+                logsRef.child(now.toString() + "-" + Math.random().toString(36).slice(2, 7)).set({
+                    kind: kind,
+                    message: msg,
+                    source: String(source || "").slice(0, 250),
+                    line: Number(line) || 0,
+                    ua: String(navigator.userAgent || "").slice(0, 250),
+                    at: now
+                }).then(() => trimLogs()).catch(() => {});
+            } catch (e) { /* تسجيل الخطأ نفسه ما يكسرش الصفحة */ }
+        }
+
+        function trimLogs() {
+            if (trimmingLogs) return;
+            trimmingLogs = true;
+            try {
+                logsRef.limitToLast(MAX_LOGS + 10).once("value").then(snap => {
+                    const all = snap.val() || {};
+                    const keys = Object.keys(all);
+                    if (keys.length <= MAX_LOGS) return;
+                    const updates = {};
+                    keys.sort().slice(0, keys.length - MAX_LOGS).forEach(k => { updates[k] = null; });
+                    return logsRef.update(updates);
+                }).catch(() => {}).then(() => { trimmingLogs = false; });
+            } catch (e) { trimmingLogs = false; }
+        }
+
+        window.addEventListener("error", function (e) {
+            try { logError("error", e.message || "خطأ غير معروف", e.filename || (typeof location !== "undefined" ? location.href : ""), e.lineno || 0); } catch (err) {}
+        });
+        window.addEventListener("unhandledrejection", function (e) {
+            try {
+                const r = e.reason;
+                const msg = (r && (r.message || r.code)) || String(r || "unhandled rejection");
+                logError("rejection", msg, r && r.stack ? String(r.stack).split("\n")[0] : "", 0);
+            } catch (err) {}
+        });
+
+        // لينك Google Apps Script بتاع شيت «أسود الأسفلت» (اللي بينتهي بـ /exec).
+        // سيبه فاضي واستخدم خانة اللينك في لوحة الإدارة، أو الصق اللينك هنا عشان الشيت يستقبل من أي موبايل.
+        const SHEET_HOOK = "";
+
+        // كل موبايل بياخد رقم تعريفي عشوائي (مش رقم تليفون) عشان نعرف مين صاحب الإعلان ومين اللي بيكلمه
+        function getDeviceId() {
+            let id = localStorage.getItem("aswad_device_v4");
+            if (!id) {
+                id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+                localStorage.setItem("aswad_device_v4", id);
+            }
+            return id;
+        }
+        const MY_ID = getDeviceId();
+
+        let listings = [];
+        let allThreads = {};
+        let revealRequests = {};
+        let logs = JSON.parse(localStorage.getItem("aswad_logs_v3") || "[]");
+
+        let currentPage = "driver"; // 'driver' or 'cargo'
+        let dCar = "جامبو";
+        let dWhen = "الآن";
+        let cGoods = "خضار وفواكه";
+        let cNeedCar = "جامبو";
+        let showAllMode = false;
+
+        let currentThread = null;   // { listingId, responderId, role }
+        let activeDeal = null;
+
+        function esc(v) {
+            return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+        function fmtPrice(v) { return Number(v || 0).toLocaleString(); }
+        function fmtTime(ts) {
+            if (!ts) return "";
+            try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); }
+            catch (e) { return ""; }
+        }
+        function fmtDateTime(ts) {
+            if (!ts) return "";
+            try { return new Date(ts).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+            catch (e) { return ""; }
+        }
+        function hookUrl() { return String(SHEET_HOOK || localStorage.getItem("aswad_webhook") || "").trim(); }
+
+        // ---------- قراءة لايف من السيرفر ----------
+        listingsRef.on("value", snap => {
+            const val = snap.val() || {};
+            listings = Object.keys(val).map(k => Object.assign({ id: k }, val[k]));
+            listings.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            updateTicker();
+            renderMatchedItems();
+            renderMyThreads();
+            renderMyAds();
+            if (adminOpen()) renderHealth();
+            if (currentThread) { renderChatStatus(); renderChatMessages(); }
+            if (document.getElementById("secretAdminModal").classList.contains("open")) {
+                renderAdminInsights();
+                renderAdminItems();
+                renderHealth();
+            }
+        }, () => {
+            const t = document.getElementById("liveTickerText");
+            if (t) t.textContent = "مفيش اتصال بالسيرفر دلوقتي — اتأكد من النت وافتح الصفحة تاني";
+            const dot = document.querySelector(".live-strip .dot-green");
+            if (dot) dot.style.background = "#ef4444";
+        });
+
+        threadsRef.on("value", snap => {
+            allThreads = snap.val() || {};
+            renderMyThreads();
+            renderMyAds();
+            if (currentThread) { renderChatMessages(); renderChatStatus(); }
+        });
+
+        requestsRef.on("value", snap => {
+            revealRequests = snap.val() || {};
+            if (adminOpen()) { renderAdminRequests(); renderHealth(); }
+        });
+
+        // ---------- شاشة الافتتاح: مرة واحدة في الجلسة، وأول قيمة من Firebase أو 1.2 ثانية ----------
+        (function runSplash() {
+            const el = document.getElementById("splash");
+            if (!el) return;
+            let seen = false;
+            try { seen = sessionStorage.getItem("asfalt_splash_seen") === "1"; } catch (e) {}
+            if (seen) {
+                el.style.display = "none";
+                window.__splashSkipped = true;
+                return;
+            }
+            try { sessionStorage.setItem("asfalt_splash_seen", "1"); } catch (e) {}
+
+            let hidden = false;
+            const hide = () => {
+                if (hidden) return;
+                hidden = true;
+                el.style.pointerEvents = "none";
+                el.classList.add("hide");
+                setTimeout(() => { el.style.display = "none"; }, 400);
+            };
+            window.__splashHide = hide;
+            listingsRef.once("value").then(hide).catch(hide);
+            setTimeout(hide, 1200);
+        })();
+
+        function updateTicker() {
+            const isAgreed = l => l.deal && l.deal.status === "agreed";
+            const drivers = listings.filter(l => l.postType === "driver" && !isAgreed(l)).length;
+            const cargo = listings.filter(l => l.postType === "cargo" && !isAgreed(l)).length;
+            const t = document.getElementById("liveTickerText");
+            if (t) t.textContent = `مباشر: ${cargo} حمولة متاحة و${drivers} رحلة سائق على الخط — التفاوض والاتفاق جوه التطبيق 💬`;
+        }
+
+        // Secret Admin Gate (Tap Logo 5 times or type secret code inside location box)
+        let tapCount = 0;
+        let tapTimer = null;
+        // ---------- قفل الإدارة: كلمة سر خاصة به، بتتظبط أول مرة على كل موبايل ----------
+        const AUTH_KEY = "aswad_admin_auth_v1";
+        let gateMode = "unlock";
+
+        function getAuth() {
+            try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch (e) { return null; }
+        }
+        function hasAdminPassword() { const a = getAuth(); return !!(a && a.hash && a.salt); }
+        function randomSalt() {
+            const a = new Uint8Array(16);
+            try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256); }
+            return Array.from(a).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+        function sha256Hex(input) {
+            function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+            const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+                0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+                0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+                0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+                0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+                0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+                0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+                0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+            let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+            const bytes = new TextEncoder().encode(String(input));
+            const len = bytes.length;
+            const padded = new Uint8Array((((len + 9) + 63) >> 6) << 6);
+            padded.set(bytes);
+            padded[len] = 0x80;
+            const dv = new DataView(padded.buffer);
+            const bits = len * 8;
+            dv.setUint32(padded.length - 4, bits >>> 0);
+            dv.setUint32(padded.length - 8, Math.floor(bits / 4294967296));
+            const w = new Uint32Array(64);
+            for (let i = 0; i < padded.length; i += 64) {
+                for (let j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4);
+                for (let j = 16; j < 64; j++) {
+                    const s0 = rotr(w[j - 15], 7) ^ rotr(w[j - 15], 18) ^ (w[j - 15] >>> 3);
+                    const s1 = rotr(w[j - 2], 17) ^ rotr(w[j - 2], 19) ^ (w[j - 2] >>> 10);
+                    w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+                }
+                let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+                for (let j = 0; j < 64; j++) {
+                    const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+                    const ch = (e & f) ^ (~e & g);
+                    const t1 = (h + S1 + ch + K[j] + w[j]) >>> 0;
+                    const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+                    const mj = (a & b) ^ (a & c) ^ (b & c);
+                    const t2 = (S0 + mj) >>> 0;
+                    h = g; g = f; f = e; e = (d + t1) >>> 0;
+                    d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+                }
+                H = [(H[0] + a) >>> 0, (H[1] + b) >>> 0, (H[2] + c) >>> 0, (H[3] + d) >>> 0,
+                     (H[4] + e) >>> 0, (H[5] + f) >>> 0, (H[6] + g) >>> 0, (H[7] + h) >>> 0];
+            }
+            return H.map(x => x.toString(16).padStart(8, "0")).join("");
+        }
+        function hashPassword(pw, salt) {
+            let h = salt + "|" + pw;
+            for (let i = 0; i < 1000; i++) h = sha256Hex(h);
+            return h;
+        }
+
+        function handleLogoTap() {
+            tapCount++;
+            clearTimeout(tapTimer);
+            tapTimer = setTimeout(() => { tapCount = 0; }, 3000);
+            if (tapCount >= 5) {
+                tapCount = 0;
+                openGate(hasAdminPassword() ? "unlock" : "setup");
+            }
+        }
+
+        function showPage(page) {
+            currentPage = page;
+            showAllMode = false;
+            document.getElementById("driverPage").classList.toggle("hidden", page !== "driver");
+            document.getElementById("cargoPage").classList.toggle("hidden", page !== "cargo");
+            document.getElementById("tabDriverPage").className = page === "driver" ? "role-tab active-driver" : "role-tab";
+            document.getElementById("tabCargoPage").className = page === "cargo" ? "role-tab active-cargo" : "role-tab";
+            document.getElementById("resultsHeading").textContent = page === "driver"
+                ? "📦 الحمولات المناسبة ليك كسائق"
+                : "🚛 العربيات المناسبة لبضاعتك";
+            renderMatchedItems();
+        }
+
+        function selectDriverCar(val, btn) {
+            dCar = val;
+            document.querySelectorAll("#dCarChoices .choice-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
+        function selectDriverWhen(val, btn) {
+            dWhen = val;
+            document.querySelectorAll("#dWhenChoices .choice-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
+        function selectCargoGoods(val, btn) {
+            cGoods = val;
+            document.querySelectorAll("#cGoodsChoices .choice-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
+        function selectCargoNeedCar(val, btn) {
+            cNeedCar = val;
+            document.querySelectorAll("#cNeedCarChoices .choice-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
+        function captureGPS(inputId, badgeId) {
+            const inp = document.getElementById(inputId);
+            const badge = document.getElementById(badgeId);
+            badge.style.display = "block";
+
+            if (!navigator.geolocation) {
+                badge.style.display = "none";
+                alert("موبايلك مش بيدعم تحديد الموقع. اكتب اسم المحافظة أو المنطقة بنفسك.");
+                return;
+            }
+
+            badge.textContent = "⏳ جاري تحديد الموقع بالـ GPS...";
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const coords = `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`;
+                    if (!inp.value.trim()) inp.value = coords;
+                    badge.textContent = `✅ لقينا مكانك (${coords}) — غيّرها لاسم المنطقة لو تحب.`;
+                    showAllMode = true;
+                    renderMatchedItems();
+                },
+                () => {
+                    badge.textContent = "❌ مقدرناش نلقط مكانك. اكتب اسم المحافظة أو المنطقة بنفسك — مفيش مكان بيتحط لوحده.";
+                    badge.style.background = "#fef2f2";
+                    badge.style.borderColor = "#fca5a5";
+                    badge.style.color = "#b91c1c";
+                },
+                { timeout: 10000, maximumAge: 60000 }
+            );
+        }
+
+        function resetSearchAndShowAll() {
+            showAllMode = true;
+            document.getElementById("dLocInput").value = "";
+            document.getElementById("dFromInput").value = "";
+            document.getElementById("dToInput").value = "";
+            document.getElementById("cLocInput").value = "";
+            document.getElementById("cFromInput").value = "";
+            document.getElementById("cToInput").value = "";
+            renderMatchedItems();
+        }
+
+        function onFilterInput() { showAllMode = false; renderMatchedItems(); }
+
+        function renderFilterStrip(filtering, loc, from, to) {
+            const strip = document.getElementById("filterStrip");
+            if (!strip) return;
+            if (!filtering) { strip.style.display = "none"; strip.innerHTML = ""; return; }
+            const parts = [];
+            if (loc) parts.push(`مكاني: ${esc(loc)}`);
+            if (from) parts.push(`من: ${esc(from)}`);
+            if (to) parts.push(`إلى: ${esc(to)}`);
+            strip.style.display = "flex";
+            strip.innerHTML = `<span>🔎 فلتر شغال — ${parts.join(" • ")}</span><button type="button" class="install-btn" onclick="clearFilters()">امسح الفلتر</button>`;
+        }
+
+        function clearFilters() {
+            ["dLocInput", "dFromInput", "dToInput", "cLocInput", "cFromInput", "cToInput"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            showAllMode = false;
+            renderMatchedItems();
+        }
+
+        function resetFiltersAfterPost() {
+            ["dLocInput", "dFromInput", "dToInput", "cLocInput", "cFromInput", "cToInput"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            showAllMode = true;
+            renderMatchedItems();
+        }
+
+        function isEgyptMobile(v) { return /^01[0125]\d{8}$/.test(String(v || "").replace(/[\s-]/g, "")); }
+
+        // =====================================================================
+        //  مراقبة الكلام في المحادثات: أرقام تليفونات وسباب
+        //  القوايم اللي تحت بتلقط الحالات الواضحة اللي الناس بتكتبها فعلاً في الشات،
+        //  ومش بتلقط كل حالة ممكنة: أي حد عايز يلتف حولها (حروف متقطعة، إنجليزي،
+        //  مسافات جوه الرقم) هيعدي. الطبقة اللي بتفرق فعلاً هي الإخفاء وقت العرض،
+        //  لأن قواعد Firebase مفتوحة وأي حد يقدر يكتب رسالة فيها رقم على طول
+        //  بالـ REST من غير ما يعدي على الصفحة دي خالص.
+        // =====================================================================
+        const AR_DIGIT_MAP = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
+        const AR_LETTER = "\\u0621-\\u064A";
+        const DIGIT_WORDS = ["صفر","زيرو","واحد","واحده","اتنين","اثنين","تنين","تلاته","ثلاثه","اربعه","خمسه","سته","سبعه","تمانيه","ثمانيه","تسعه","عشره"];
+        const INSULT_WORDS = ["حمار","حماره","غبي","غبيه","اهبل","هبله","عبيط","معتوه","متخلف","متخلفه","كلب","كلبه","ابن كلب","ابن الكلب","حقير","حقيره","وسخ","وسخه","قذر","قذره","سافل","سافله","تافه","تافهه","خول","عرص","شرموط","شرموطه","قحبه","كسمك","كس امك","كسم","طيز","طيزك","خرا","خريه","بضان","منيل","متناك","منيك","نيك","بغل","بهيم","قليل الادب"];
+        const MASK_TEXT = "•••••••••••";
+
+        function normalizeAr(v) {
+            return String(v || "")
+                .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+                .replace(/[أإآٱ]/g, "ا")
+                .replace(/ة/g, "ه")
+                .replace(/[ىئ]/g, "ي")
+                .replace(/ؤ/g, "و")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function toLatinDigits(v) {
+            return String(v || "")
+                .replace(/[٠-٩]/g, d => AR_DIGIT_MAP[d])
+                .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+        }
+
+        // كل مكان فيه رقم تليفون في النص (فهارس على النص الأصلي)
+        function phoneSpans(text) {
+            const src = String(text || "");
+            const latin = toLatinDigits(src);   // كل رقم عربي بيتحول لحرف واحد: الفهارس زي ما هي
+            const spans = [];
+            const pats = [
+                /(?:\+|00)?20[\s\-.]?1[0125](?:[\s\-.]?\d){8}/g,   // +20 / 0020
+                /01[0125](?:[\s\-.]?\d){8}/g,                      // 010/011/012/015
+                /\d(?:[\s\-.]?\d){8,}/g                             // أي 9 أرقام ورا بعض بمسافات أو شرطات أو نقط
+            ];
+            pats.forEach(re => {
+                re.lastIndex = 0;
+                let m;
+                while ((m = re.exec(latin)) !== null) {
+                    if (!m[0]) { re.lastIndex++; continue; }
+                    spans.push([m.index, m.index + m[0].length]);
+                }
+            });
+            // الأرقام المكتوبة بالكلام: 5 كلمات أرقام ورا بعض أو أكتر (صفر واحد صفر ...)
+            const wordRe = new RegExp("[" + AR_LETTER + "\\u064B-\\u0652\\u0670\\u0640]+", "g");
+            let w, run = [];
+            while ((w = wordRe.exec(latin)) !== null) {
+                const norm = normalizeAr(w[0]);
+                if (DIGIT_WORDS.indexOf(norm) !== -1) {
+                    run.push([w.index, w.index + w[0].length]);
+                } else {
+                    if (run.length >= 5) spans.push([run[0][0], run[run.length - 1][1]]);
+                    run = [];
+                }
+            }
+            if (run.length >= 5) spans.push([run[0][0], run[run.length - 1][1]]);
+            spans.sort((a, b) => a[0] - b[0]);
+            const merged = [];
+            spans.forEach(sp => {
+                const last = merged[merged.length - 1];
+                if (last && sp[0] <= last[1]) last[1] = Math.max(last[1], sp[1]);
+                else merged.push([sp[0], sp[1]]);
+            });
+            return merged;
+        }
+
+        function maskPhones(text) {
+            const src = String(text || "");
+            const spans = phoneSpans(src);
+            if (!spans.length) return { text: src, masked: false };
+            let out = "", last = 0;
+            spans.forEach(sp => {
+                out += src.slice(last, sp[0]) + MASK_TEXT;
+                last = sp[1];
+            });
+            out += src.slice(last);
+            return { text: out, masked: true };
+        }
+
+        function insultHit(text) {
+            const norm = normalizeAr(text);
+            for (let i = 0; i < INSULT_WORDS.length; i++) {
+                const w = normalizeAr(INSULT_WORDS[i]);
+                const body = w.split(" ").map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^" + AR_LETTER + "]+");
+                const re = new RegExp("(^|[^" + AR_LETTER + "])" + body + "([^" + AR_LETTER + "]|$)", "g");
+                if (re.test(norm)) return INSULT_WORDS[i];
+            }
+            return "";
+        }
+
+        function maskInsultWords(text) {
+            return String(text || "").replace(new RegExp("[" + AR_LETTER + "]+", "g"), w => INSULT_WORDS.indexOf(normalizeAr(w)) !== -1 ? "•••" : w);
+        }
+
+        // قرار الإرسال: ممنوع رقم، ممنوع سب
+        function moderateText(text) {
+            if (phoneSpans(text).length) return { blocked: true, kind: "phone", hit: "" };
+            const hit = insultHit(text);
+            if (hit) return { blocked: true, kind: "insult", hit: hit };
+            return { blocked: false, kind: "", hit: "" };
+        }
+
+        function showChatBlock(kind) {
+            const box = document.getElementById("chatBlock");
+            if (!box) return;
+            box.style.display = "block";
+            box.innerHTML = kind === "phone"
+                ? `🚫 <b>الرسالة مبعتتش.</b><br>ممنوع تبعث أرقام تليفونات في الشات. الرقم بيتفتح رسمياً من الإدارة بعد تأكيد الدفع، مش من الكلام هنا. شيل الرقم وابعت تاني.`
+                : `🚫 <b>الرسالة مبعتتش.</b><br>الكلام ده مش مقبول على التطبيق. ابعت رسالتك من غير سب، والطرف التاني هيتعامل معاك أحسن.`;
+        }
+
+        function hideChatBlock() {
+            const box = document.getElementById("chatBlock");
+            if (box) { box.style.display = "none"; box.innerHTML = ""; }
+        }
+
+        // كل محاولة مرفوضة بتتسجل: نوعها، الإعلان/المحادثة، الوقت، ونموذج مخفي قصير
+        function logBlocked(kind, text) {
+            try {
+                const now = Date.now();
+                const t = currentThread || {};
+                const sample = maskInsultWords(maskPhones(String(text || "").slice(0, 80)).text).slice(0, 80);
+                logsRef.child(now.toString() + "-" + Math.random().toString(36).slice(2, 7)).set({
+                    kind: kind === "phone" ? "blocked_phone" : "blocked_insult",
+                    message: sample,
+                    source: "chat/" + (t.listingId || "-") + "/" + (t.responderId || "-"),
+                    line: 0,
+                    ua: String(navigator.userAgent || "").slice(0, 250),
+                    at: now,
+                    listingId: t.listingId || "",
+                    route: activeDeal ? ((activeDeal.from || "") + " ← " + (activeDeal.to || "")) : "",
+                    responderId: t.responderId || "",
+                    role: t.role || "",
+                    byId: MY_ID
+                }).then(() => trimLogs()).catch(() => {});
+            } catch (e) { /* التسجيل نفسه ما يكسرش الصفحة */ }
+        }
+
+
+        function myListings() { return listings.filter(l => l.ownerId === MY_ID); }
+
+        function threadsForListing(listingId) {
+            return myThreadsList().filter(t => t.listingId === listingId);
+        }
+
+        function renderMyAds() {
+            const box = document.getElementById("myAdsList");
+            const title = document.getElementById("myAdsTitle");
+            if (!box) return;
+            const mine = myListings();
+            if (mine.length === 0) {
+                box.innerHTML = "";
+                if (title) title.style.display = "none";
+                return;
+            }
+            if (title) title.style.display = "flex";
+            box.innerHTML = mine.map(l => {
+                const ths = threadsForListing(l.id);
+                const agreed = l.deal && l.deal.status === "agreed";
+                let status;
+                if (agreed) status = `✅ تم الاتفاق على ${fmtPrice(l.deal.amount)} ج.م`;
+                else if (ths.length) {
+                    const lastShownAd = maskPhones(ths[0].lastText || "");
+                    status = `💬 ${ths.length} محادثة — آخر رسالة: ${esc(lastShownAd.text)}${lastShownAd.masked ? " — 🔒 رقم مخفي" : ""}`;
+                }
+                else status = "لسه محدش كلّمك — إعلانك ظاهر على موبايلات الطرف التاني دلوقتي";
+                return `
+                <div class="load-card own-card">
+                    <div class="card-head">
+                        <div class="route-title">${esc(l.from)} ← ${esc(l.to)}</div>
+                        <span class="badge-own">إعلانك</span>
+                    </div>
+                    <div class="card-sub">${esc(l.goods)} • ${esc(l.carType)} • ${esc(l.when)}</div>
+                    <div class="thread-last">${status}</div>
+                    <div class="card-foot">
+                        <div class="own-actions">
+                            <button class="btn-nego" onclick="openOwnThreads('${esc(l.id)}')">${ths.length ? "المحادثات (" + ths.length + ")" : "المحادثات"}</button>
+                            <button class="btn-mini-danger" onclick="deleteOwnListing('${esc(l.id)}')">حذف إعلانك</button>
+                        </div>
+                        <div class="price-block">
+                            <div class="price-hint">سعرك المعلن:</div>
+                            <div class="price-val">${fmtPrice(l.price)} ج.م</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        function openOwnThreads(listingId) {
+            const ths = threadsForListing(listingId);
+            if (ths.length === 0) {
+                alert("لسه محدش كلّمك على الإعلان ده. أول ما حد يبعتلك رسالة هتلاقيها هنا وفي «محادثاتك» تحت.");
+                return;
+            }
+            openThread(ths[0].listingId, ths[0].responderId);
+        }
+
+        function deleteOwnListing(id) {
+            if (!listings.find(x => x.id === id)) return;
+            if (!confirm("تحذف إعلانك؟ هيتشال من كل الموبايلات ومش هيرجع.")) return;
+            listingsRef.child(id).remove().catch(() => alert("⚠️ مفيش اتصال — الإعلان ماتحذفش."));
+        }
+
+        function renderMatchedItems() {
+            const listEl = document.getElementById("matchedCardsList");
+            // When user is on Driver page, show cargo requests; when on Cargo page, show driver trips
+            const targetType = currentPage === "driver" ? "cargo" : "driver";
+            let pool = listings.filter(e => e.postType === targetType && e.ownerId !== MY_ID);
+
+            const p = currentPage === "driver" ? "d" : "c";
+            const loc = (document.getElementById(p + "LocInput").value || "").trim().toLowerCase();
+            const from = (document.getElementById(p + "FromInput").value || "").trim().toLowerCase();
+            const to = (document.getElementById(p + "ToInput").value || "").trim().toLowerCase();
+            const filtering = !showAllMode && (loc || from || to);
+
+            if (filtering) {
+                pool = pool.filter(item =>
+                    (!loc || String(item.from || "").toLowerCase().includes(loc) || String(item.to || "").toLowerCase().includes(loc)) &&
+                    (!from || String(item.from || "").toLowerCase().includes(from)) &&
+                    (!to || String(item.to || "").toLowerCase().includes(to))
+                );
+            }
+            renderFilterStrip(filtering, loc, from, to);
+
+            if (pool.length === 0) {
+                const msg = filtering
+                    ? "مفيش عروض مطابقة للفلتر ده دلوقتي — امسح الفلتر أو جرّب منطقة تانية."
+                    : "مفيش عروض مطابقة دلوقتي — سجّل بياناتك فوق وهتظهر للطرف التاني فوراً على موبايله.";
+                listEl.innerHTML = `<div class="load-card" style="text-align:center; font-weight:800; color:#475569;">${msg}</div>`;
+                return;
+            }
+
+            listEl.innerHTML = pool.map(item => {
+                const priceLabel = item.postType === "cargo" ? "أعلى عرض مناسب للسائق:" : "سعر رحلة العودة:";
+                const agreed = item.deal && item.deal.status === "agreed";
+                return `
+                <div class="load-card">
+                    <div class="card-head">
+                        <div class="route-title">${esc(item.from)} ← ${esc(item.to)}</div>
+                        <span class="time-pill">${esc(item.when)}</span>
+                    </div>
+                    <div class="card-sub">${esc(item.goods)} • العربية: <b>${esc(item.carType)}</b>${agreed ? ' • <span class="badge-agreed">تم الاتفاق ✅</span>' : ""}</div>
+                    <div class="card-foot">
+                        <button class="btn-nego" onclick="openNego('${esc(item.id)}')">${agreed ? "افتح المحادثة 💬" : "تفاوض سري ←"}</button>
+                        <div class="price-block">
+                            <div class="price-hint">${priceLabel}</div>
+                            <div class="price-val">${fmtPrice(item.price)} ج.م</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        // ---------- نشر إعلان: البيانات تروح Firebase، والرقم يروح الشيت بس ----------
+        function publishDriverTrip() {
+            if (!document.getElementById("dConsent").checked) {
+                alert("وافق على الشروط القانونية أولاً.");
+                return;
+            }
+            const loc = document.getElementById("dLocInput").value.trim() || "مصر";
+            const from = document.getElementById("dFromInput").value.trim() || loc;
+            const to = document.getElementById("dToInput").value.trim() || "القاهرة";
+            const phone = document.getElementById("dPhoneInput").value.trim();
+            const price = Number(document.getElementById("dPriceInput").value);
+
+            if (!phone) {
+                alert("اكتب رقم موبايلك (يظل مخفياً لحد تأكيد الـ 50 ج.م).");
+                return;
+            }
+            if (!isEgyptMobile(phone)) {
+                alert("رقم الموبايل مش مظبوط. اكتب 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.");
+                return;
+            }
+            if (!price || price <= 0) {
+                alert("اكتب السعر المطلوب للرحلة بالجنيه — مفيش سعر افتراضي.");
+                return;
+            }
+
+            const id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            const obj = {
+                postType: "driver",
+                goods: `رحلة ${dWhen}`,
+                carType: dCar,
+                when: dWhen,
+                from: from,
+                to: to,
+                price: price,
+                ownerId: MY_ID,
+                createdAt: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            // الرقم بيتسجل في شيت الإدارة زي الأول — ومش بيتكتب في Firebase خالص
+            saveLog({
+                date: new Date().toLocaleString("ar-EG"),
+                action: "تسجيل سائق",
+                phone: phone,
+                route: `${from} ← ${to}`,
+                details: `${dCar} - ${dWhen}`,
+                price: price,
+                ref: "تسجيل مجاني",
+                consent: "موافق قانونياً ✅"
+            });
+
+            listingsRef.child(id).set(obj).then(() => {
+                resetFiltersAfterPost();
+                alert("✅ تم تسجيل رحلتك! هتلاقيها فوق في «إعلانك الشغال»، وأي حد يتفاوض معاك هيبان في «محادثاتك».");
+            }).catch(() => {
+                alert("⚠️ مفيش اتصال بالسيرفر — الرحلة ماتسجلتش. اتأكد من النت وجرب تاني.");
+            });
+        }
+
+        function publishCargoRequest() {
+            if (!document.getElementById("cConsent").checked) {
+                alert("وافق على الشروط القانونية أولاً.");
+                return;
+            }
+            const loc = document.getElementById("cLocInput").value.trim();
+            const from = document.getElementById("cFromInput").value.trim() || loc;
+            const to = document.getElementById("cToInput").value.trim();
+            const amount = Number(document.getElementById("cAmountInput").value);
+            const phone = document.getElementById("cPhoneInput").value.trim();
+
+            if (!from || !to || !amount || !phone) {
+                alert("اكتب من فين وإلى فين والمبلغ ورقم الموبايل.");
+                return;
+            }
+            if (!isEgyptMobile(phone)) {
+                alert("رقم الموبايل مش مظبوط. اكتب 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.");
+                return;
+            }
+            if (amount <= 0) {
+                alert("اكتب المبلغ المقترح للنقل بالجنيه.");
+                return;
+            }
+
+            const id = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            const obj = {
+                postType: "cargo",
+                goods: cGoods,
+                carType: cNeedCar,
+                when: "الآن",
+                from: from,
+                to: to,
+                price: amount,
+                ownerId: MY_ID,
+                createdAt: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            saveLog({
+                date: new Date().toLocaleString("ar-EG"),
+                action: "تسجيل بضاعة",
+                phone: phone,
+                route: `${from} ← ${to}`,
+                details: `${cGoods} - مطلوب ${cNeedCar}`,
+                price: amount,
+                ref: "تسجيل مجاني",
+                consent: "موافق قانونياً ✅"
+            });
+
+            listingsRef.child(id).set(obj).then(() => {
+                resetFiltersAfterPost();
+                alert("✅ تم نشر طلب النقل! هتلاقيه فوق في «إعلانك الشغال»، وأي سواق يتفاوض معاك هيبان في «محادثاتك».");
+            }).catch(() => {
+                alert("⚠️ مفيش اتصال بالسيرفر — الطلب ماتنشرش. اتأكد من النت وجرب تاني.");
+            });
+        }
+
+        // =====================================================================
+        //  المحادثة الحقيقية بين الطرفين + تسجيل الاتفاق
+        // =====================================================================
+        function openNego(id) { openThread(id, MY_ID); }
+
+        function openThread(listingId, responderId) {
+            let listing = listings.find(x => x.id === listingId);
+            const byListing = allThreads[listingId] || {};
+            const t = byListing[responderId] || {};
+            if (!listing && t.meta && t.meta.listing) {
+                listing = Object.assign({ id: listingId }, t.meta.listing);
+            }
+            if (!listing) { alert("المحادثة دي مش متاحة دلوقتي."); return; }
+
+            const isOwner = listing.ownerId === MY_ID || (t.meta && t.meta.ownerId === MY_ID);
+            activeDeal = listing;
+            currentThread = {
+                listingId: listingId,
+                responderId: isOwner ? responderId : MY_ID,
+                role: isOwner ? "owner" : "responder"
+            };
+            buildChatModal();
+        }
+
+        function buildChatModal() {
+            const l = activeDeal;
+            const iAmOwner = currentThread.role === "owner";
+            const viewNote = iAmOwner
+                ? "أنت صاحب الإعلان — الطرف التاني بيتفاوض معاك على النقلة دي"
+                : "أنت بتتفاوض على النقلة دي — الطرف التاني صاحب الإعلان";
+
+            document.getElementById("negoBody").innerHTML = `
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:14px; padding:12px; font-size:13px; margin-bottom:10px;">
+                    <div style="font-weight:900; font-size:15px;">${esc(l.from)} ← ${esc(l.to)}</div>
+                    <div style="color:#475569; font-weight:700;">${esc(l.goods)} • ${esc(l.carType)} • ${esc(l.when)}</div>
+                    <div style="margin-top:6px;">${viewNote} — السعر المعلن: <b style="color:#059669;">${fmtPrice(l.price)} ج.م</b></div>
+                    <div style="margin-top:8px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:8px; font-weight:900;">
+                        رقم التليفون: <span style="color:#d97706;">محفوظ عند الإدارة 🔒 (بيتفتح بعد تأكيد الـ 50 ج.م)</span>
+                    </div>
+                </div>
+
+                <div id="chatStatus"></div>
+                <div id="chatMsgs" class="chat-box"></div>
+
+                <div class="field">
+                    <label>ابعت رسالة للطرف التاني:</label>
+                    <div class="chat-input-row">
+                        <input type="text" id="chatText" maxlength="500" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage();}">
+                        <button type="button" class="btn-nego" onclick="sendChatMessage()">إرسال</button>
+                    </div>
+                    <div id="chatBlock" class="chat-block"></div>
+                </div>
+
+                <div class="field">
+                    <label>اعرض سعرك (ج.م):</label>
+                    <div class="chat-input-row">
+                        <input type="number" id="chatOffer" value="${Number(l.price) || ""}" placeholder="2500">
+                        <button type="button" class="btn-nego" onclick="sendChatOffer()">ابعت العرض</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-action btn-green" id="acceptBtn" style="margin-bottom:10px;" onclick="acceptDeal()">أوافق على العرض ونسجّل الاتفاق ✅</button>
+                <div id="revealPanel"></div>
+            `;
+
+            lastChatState = "";
+            renderChatStatus();
+            renderChatMessages();
+            openModal("negoModal");
+        }
+
+        function currentThreadData() {
+            if (!currentThread || !currentThread.responderId) return null;
+            const byListing = allThreads[currentThread.listingId];
+            return byListing ? (byListing[currentThread.responderId] || null) : null;
+        }
+
+        function threadMessages() {
+            const t = currentThreadData();
+            if (!t || !t.messages) return [];
+            return Object.keys(t.messages)
+                .map(k => Object.assign({ key: k }, t.messages[k]))
+                .sort((a, b) => (a.at || 0) - (b.at || 0));
+        }
+
+        function renderChatMessages() {
+            const box = document.getElementById("chatMsgs");
+            if (!box) return;
+            const msgs = threadMessages();
+            const stickToBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+
+            if (msgs.length === 0) {
+                box.innerHTML = `<div class="bubble bubble-sys">لسه مفيش رسائل — ابدأ انت الكلام أو ابعت عرض سعر 👇</div>`;
+                return;
+            }
+            const iAmOwner = currentThread.role === "owner";
+            box.innerHTML = msgs.map(m => {
+                if (m.kind === "system") {
+                    return `<div class="bubble bubble-sys">${esc(maskPhones(m.text).text)}</div>`;
+                }
+                const mine = (m.from === "owner") === iAmOwner;
+                const cls = mine ? "bubble bubble-me" : "bubble bubble-them";
+                const isOffer = m.kind === "offer";
+                const shown = isOffer ? { text: "", masked: false } : maskPhones(m.text);
+                const body = isOffer ? `💰 عرض سعر: ${fmtPrice(m.amount)} ج.م` : esc(shown.text);
+                const hiddenNote = shown.masked ? `<span class="bubble-hidden">🔒 الرقم مخفي لحد ما يتم تأكيد الدفع</span>` : "";
+                return `<div class="${cls}${isOffer ? " bubble-offer" : ""}">${body}${hiddenNote}<span class="bubble-time">${esc(mine ? "أنت" : "الطرف التاني")} • ${esc(fmtTime(m.at))}</span></div>`;
+            }).join("");
+
+            if (stickToBottom) box.scrollTop = box.scrollHeight;
+        }
+
+        let lastChatState = "";
+
+        function refreshActiveDeal() {
+            if (!activeDeal) return;
+            const fresh = listings.find(x => x.id === activeDeal.id);
+            if (fresh) activeDeal = fresh;
+            const t = currentThreadData();
+            if (t && t.deal) activeDeal = Object.assign({}, activeDeal, { deal: t.deal });
+        }
+
+        function renderChatStatus() {
+            const box = document.getElementById("chatStatus");
+            const panel = document.getElementById("revealPanel");
+            const btn = document.getElementById("acceptBtn");
+            if (!box || !panel) return;
+            refreshActiveDeal();
+            const l = activeDeal;
+            const t = currentThreadData();
+            const agreed = l && l.deal && l.deal.status === "agreed";
+            const revealReq = t && t.meta ? t.meta.revealRequest : null;
+            const stateKey = (agreed ? "A" + l.deal.amount + "|" + l.deal.by : "open") + "|" + (revealReq ? "rr" + revealReq.by + revealReq.at : "norr");
+            if (stateKey === lastChatState) {
+                if (btn) btn.classList.toggle("hidden", !!agreed);
+                return;
+            }
+            lastChatState = stateKey;
+
+            if (!agreed) {
+                box.innerHTML = `<div style="font-size:11px; font-weight:800; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:8px 10px; margin-bottom:10px;">تفاوض عادي: ابعت رسالة أو عرض سعر، ولما توصلوا لرقم يرضي الطرفين اضغط «أوافق» — الاتفاق بيتسجل على الإعلان للطرفين.</div>`;
+                panel.innerHTML = "";
+                if (btn) btn.classList.remove("hidden");
+                return;
+            }
+
+            const byLabel = l.deal.by === "owner" ? "صاحب الإعلان" : "الطرف التاني";
+            box.innerHTML = `<div style="font-size:12px; font-weight:900; color:#065f46; background:#dcfce7; border:1px solid #6ee7b7; border-radius:12px; padding:8px 10px; margin-bottom:10px;">✅ تم الاتفاق على ${fmtPrice(l.deal.amount)} ج.م — سجّله ${esc(byLabel)}.</div>`;
+            if (btn) btn.classList.add("hidden");
+
+            if (revealReq) {
+                panel.innerHTML = `
+                <div style="background:#ecfdf5; border:1.5px solid #10b981; border-radius:14px; padding:12px;">
+                    <div style="font-size:13px; font-weight:900; color:#065f46; margin-bottom:6px;">✅ طلب فتح الأرقام اتبعت — مستني تأكيد الدفع</div>
+                    <div style="font-size:12px; font-weight:800; color:#065f46; line-height:1.6;">
+                        الإدارة هتتواصل معاك على واتساب بعد تأكيد الـ 50 ج.م وتبعتلك رقم الطرف التاني. الرقم مش متخزن في التطبيق.
+                    </div>
+                    <div style="font-size:11px; font-weight:800; color:#047857; margin-top:8px;">
+                        اتبعت من: ${esc(revealReq.by === "owner" ? "صاحب الإعلان" : "الطرف التاني")} • ${esc(fmtDateTime(revealReq.at))}
+                    </div>
+                </div>`;
+                return;
+            }
+
+            panel.innerHTML = `
+                <div style="background:#ecfdf5; border:1.5px solid #10b981; border-radius:14px; padding:12px;">
+                    <div style="font-size:13px; font-weight:900; color:#065f46; margin-bottom:6px;">🔒 رقم التليفون محفوظ عند الإدارة</div>
+                    <div style="font-size:12px; font-weight:800; color:#065f46; margin-bottom:8px; line-height:1.6;">
+                        الرقم مش متخزن في التطبيق. الإدارة بتفتحه وتبعتلك رقم الطرف التاني على واتساب بعد تأكيد الـ 50 ج.م.
+                        اضغط الزرار تحت عشان تسجل طلبك.
+                    </div>
+                    <input type="tel" id="rvPhone" placeholder="رقم موبايلك اللي هتحوّل منه" style="margin-bottom:8px;">
+                    <button type="button" class="btn-action btn-green" onclick="requestReveal()">اطلب فتح الأرقام بعد الدفع 💳</button>
+                </div>`;
+        }
+
+        function pushThreadMessage(payload) {
+            if (!currentThread || !currentThread.responderId) {
+                alert("افتح المحادثة الأول.");
+                return Promise.resolve(false);
+            }
+            const l = activeDeal;
+            const threadRef = threadsRef.child(currentThread.listingId).child(currentThread.responderId);
+            const existing = currentThreadData();
+            const msg = Object.assign({
+                from: currentThread.role,
+                senderId: MY_ID,
+                at: firebase.database.ServerValue.TIMESTAMP
+            }, payload);
+
+            const meta = {
+                listingId: currentThread.listingId,
+                responderId: currentThread.responderId,
+                ownerId: l.ownerId || (existing && existing.meta ? existing.meta.ownerId : null),
+                updatedAt: firebase.database.ServerValue.TIMESTAMP,
+                lastFrom: currentThread.role,
+                lastText: payload.kind === "offer" ? `عرض سعر ${fmtPrice(payload.amount)} ج.م` : maskPhones(payload.text).text,
+                listing: {
+                    postType: l.postType || "", goods: l.goods || "", carType: l.carType || "",
+                    when: l.when || "", from: l.from || "", to: l.to || "", price: l.price || 0
+                }
+            };
+
+            return Promise.all([
+                threadRef.child("messages").push(msg),
+                threadRef.child("meta").update(meta)
+            ]).then(() => true).catch(() => {
+                alert("⚠️ الرسالة مبعتتش — اتأكد من النت وجرب تاني.");
+                return false;
+            });
+        }
+
+        function sendChatMessage() {
+            const inp = document.getElementById("chatText");
+            const text = (inp.value || "").trim();
+            if (!text) return;
+            const mod = moderateText(text);
+            if (mod.blocked) {
+                // مفيش أي كتابة في Firebase غير سطر السجل ده
+                showChatBlock(mod.kind);
+                logBlocked(mod.kind, text);
+                return;
+            }
+            hideChatBlock();
+            pushThreadMessage({ kind: "msg", text: text }).then(ok => { if (ok) inp.value = ""; });
+        }
+
+        function sendChatOffer() {
+            const inp = document.getElementById("chatOffer");
+            const amount = Number(inp.value);
+            if (!amount || amount <= 0) { alert("اكتب رقم العرض الأول."); return; }
+            pushThreadMessage({ kind: "offer", amount: amount });
+        }
+
+        function acceptDeal() {
+            if (!currentThread || !currentThread.responderId) return;
+            const l = activeDeal;
+            if (l.deal && l.deal.status === "agreed") { alert("الاتفاق مسجل بالفعل ✅"); return; }
+
+            const offers = threadMessages().filter(m => m.kind === "offer");
+            const amount = offers.length ? offers[offers.length - 1].amount : l.price;
+
+            if (!confirm(`تسجيل الاتفاق على ${fmtPrice(amount)} ج.م؟ الاتفاق هيتقفل على الإعلان ويظهر للطرفين.`)) return;
+
+            const deal = {
+                status: "agreed",
+                amount: amount,
+                by: currentThread.role,
+                byId: MY_ID,
+                at: firebase.database.ServerValue.TIMESTAMP
+            };
+            const threadRef = threadsRef.child(currentThread.listingId).child(currentThread.responderId);
+
+            listingsRef.child(l.id).child("deal").set(deal)
+                .then(() => threadRef.update({ deal: deal }))
+                .then(() => threadRef.child("messages").push({
+                    from: currentThread.role,
+                    kind: "system",
+                    at: firebase.database.ServerValue.TIMESTAMP,
+                    text: `تم الاتفاق على ${fmtPrice(amount)} ج.م ✅ — الاتفاق مسجل على الإعلان`
+                }))
+                .then(() => {
+                    l.deal = { status: "agreed", amount: amount, by: currentThread.role };
+                    renderChatStatus();
+                    renderChatMessages();
+                })
+                .catch(() => alert("⚠️ مفيش اتصال — الاتفاق ماتسجلش، جرب تاني."));
+        }
+
+        function requestReveal() {
+            const l = activeDeal;
+            if (!l || !currentThread) return;
+            const t = currentThreadData();
+            if (t && t.meta && t.meta.revealRequest) {
+                alert("طلبك اتبعت قبل كده — الإدارة هتتواصل معاك على واتساب.");
+                lastChatState = "";
+                renderChatStatus();
+                return;
+            }
+            const inp = document.getElementById("rvPhone");
+            const phone = (inp.value || "").trim();
+            if (!phone) { alert("اكتب رقم موبايلك اللي هتحوّل منه عشان الإدارة تطابقه."); return; }
+            if (!isEgyptMobile(phone)) { alert("رقم الموبايل مش مظبوط. اكتب 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015."); return; }
+
+            const amount = (l.deal && l.deal.amount) || l.price;
+            const roleLabel = currentThread.role === "owner" ? "صاحب الإعلان" : "الطرف التاني";
+            const threadRef = threadsRef.child(currentThread.listingId).child(currentThread.responderId);
+
+            // الرقم بيروح لشيت الإدارة بس
+            saveLog({
+                date: new Date().toLocaleString("ar-EG"),
+                action: "طلب فتح الرقم بعد التوافق",
+                phone: phone,
+                route: `${l.from} ← ${l.to}`,
+                details: `${l.goods} - ${l.carType} | ${roleLabel}`,
+                price: amount,
+                ref: "بانتظار تأكيد الدفع",
+                consent: "موافق قانونياً ✅"
+            });
+
+            // في Firebase: طلب من غير أي رقم، عشان الإدارة تشوفه من أي موبايل
+            const rid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            requestsRef.child(rid).set({
+                listingId: currentThread.listingId,
+                responderId: currentThread.responderId,
+                by: currentThread.role,
+                amount: amount,
+                route: `${l.from} ← ${l.to}`,
+                at: firebase.database.ServerValue.TIMESTAMP
+            }).catch(() => {});
+
+            threadRef.child("meta").update({
+                revealRequest: { by: currentThread.role, at: firebase.database.ServerValue.TIMESTAMP }
+            }).catch(() => {});
+
+            threadRef.child("messages").push({
+                from: currentThread.role,
+                kind: "system",
+                at: firebase.database.ServerValue.TIMESTAMP,
+                text: "طلب فتح الأرقام راح للإدارة — بيتبعت الرقم على واتساب بعد تأكيد الدفع 💳"
+            }).catch(() => {});
+
+            lastChatState = "";
+            renderChatStatus();
+            alert("✅ تم تسجيل طلبك. الإدارة هتتواصل معاك على واتساب بعد تأكيد الـ 50 ج.م.");
+        }
+
+        // =====================================================================
+        //  محادثاتي (على إعلاناتي وعلى الإعلانات اللي بتفاوض عليها)
+        // =====================================================================
+        function myThreadsList() {
+            const out = [];
+            Object.keys(allThreads).forEach(listingId => {
+                const byResponder = allThreads[listingId] || {};
+                Object.keys(byResponder).forEach(responderId => {
+                    const t = byResponder[responderId] || {};
+                    const meta = t.meta || {};
+                    const listing = listings.find(x => x.id === listingId);
+                    const isOwner = (meta.ownerId && meta.ownerId === MY_ID) || (listing && listing.ownerId === MY_ID);
+                    const isResponder = responderId === MY_ID;
+                    if (!isOwner && !isResponder) return;
+
+                    const msgs = t.messages ? Object.keys(t.messages).map(k => t.messages[k]) : [];
+                    const last = msgs.sort((a, b) => (a.at || 0) - (b.at || 0)).pop() || {};
+                    out.push({
+                        listingId: listingId,
+                        responderId: responderId,
+                        isOwner: isOwner,
+                        listing: meta.listing || listing || {},
+                        lastText: meta.lastText || last.text || "",
+                        lastFrom: meta.lastFrom || last.from || "",
+                        updatedAt: meta.updatedAt || last.at || 0,
+                        deal: meta.deal || (listing && listing.deal) || null
+                    });
+                });
+            });
+            out.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            return out;
+        }
+
+        function renderMyThreads() {
+            const box = document.getElementById("myThreadsList");
+            const title = document.getElementById("threadsTitle");
+            if (!box) return;
+            const list = myThreadsList();
+            if (list.length === 0) {
+                box.innerHTML = "";
+                if (title) title.style.display = "none";
+                return;
+            }
+            if (title) title.style.display = "flex";
+            box.innerHTML = list.map(t => {
+                const l = t.listing || {};
+                const roleLabel = t.isOwner ? "إعلانك" : "بتتفاوض عليه";
+                const mySide = t.isOwner ? "owner" : "responder";
+                const who = t.lastFrom === mySide ? "أنت" : "الطرف التاني";
+                const lastShown = maskPhones(t.lastText || "");
+                const lastLine = t.lastText
+                    ? `${who}: ${lastShown.text}${lastShown.masked ? " — 🔒 رقم مخفي لحد تأكيد الدفع" : ""}`
+                    : "لسه مفيش رسائل";
+                const agreed = t.deal && t.deal.status === "agreed";
+                return `
+                <div class="load-card thread-card" onclick="openThread('${esc(t.listingId)}','${esc(t.responderId)}')">
+                    <div class="card-head">
+                        <div class="route-title">${esc(l.from)} ← ${esc(l.to)}</div>
+                        <span class="time-pill">${esc(roleLabel)}</span>
+                    </div>
+                    <div class="card-sub">${esc(l.goods)} • ${esc(l.carType)}${agreed ? ' • <span class="badge-agreed">تم الاتفاق ✅</span>' : ""}</div>
+                    <div class="thread-last">💬 ${esc(lastLine)}</div>
+                </div>`;
+            }).join("");
+        }
+
+        // =====================================================================
+        //  لوحة الإدارة السرية
+        // =====================================================================
+        let errorLogs = {};
+        let logsListening = false;
+
+        function adminOpen() {
+            const m = document.getElementById("secretAdminModal");
+            return !!m && m.classList.contains("open");
+        }
+
+        function ensureLogsListener() {
+            if (logsListening) return;
+            logsListening = true;
+            logsRef.limitToLast(MAX_LOGS).on("value", snap => {
+                errorLogs = snap.val() || {};
+                if (adminOpen()) renderHealth();
+            }, () => {});
+        }
+
+        function healthStats() {
+            const drivers = listings.filter(l => l.postType === "driver").length;
+            const cargo = listings.filter(l => l.postType === "cargo").length;
+            const agreed = listings.filter(l => l.deal && l.deal.status === "agreed").length;
+            let conversations = 0, openConversations = 0;
+            Object.keys(allThreads).forEach(lid => {
+                const byResponder = allThreads[lid] || {};
+                const listingDeal = (listings.find(l => l.id === lid) || {}).deal;
+                Object.keys(byResponder).forEach(rid => {
+                    const t = byResponder[rid] || {};
+                    conversations++;
+                    const done = (t.deal && t.deal.status === "agreed") || (listingDeal && listingDeal.status === "agreed");
+                    if (!done) openConversations++;
+                });
+            });
+            return {
+                drivers: drivers,
+                cargo: cargo,
+                conversations: conversations,
+                openConversations: openConversations,
+                agreed: agreed,
+                revealRequests: Object.keys(revealRequests).length,
+                errors: Object.keys(errorLogs).filter(k => String((errorLogs[k] || {}).kind || "").indexOf("blocked_") !== 0).length,
+                blocked: Object.keys(errorLogs).filter(k => String((errorLogs[k] || {}).kind || "").indexOf("blocked_") === 0).length
+            };
+        }
+
+        function renderHealth() {
+            const grid = document.getElementById("healthGrid");
+            const errBox = document.getElementById("healthErrors");
+            const stamp = document.getElementById("healthUpdated");
+            if (!grid || !errBox) return;
+            const s = healthStats();
+            const tile = (n, label) => `<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:8px 10px;">
+                    <div style="font-size:20px; font-weight:900; color:#0f172a; line-height:1.1;">${n}</div>
+                    <div style="font-size:11px; font-weight:800; color:#475569;">${label}</div>
+                </div>`;
+            grid.innerHTML =
+                tile(s.drivers, "رحلة سائق") +
+                tile(s.cargo, "طلب بضاعة") +
+                tile(s.openConversations, "محادثة مفتوحة") +
+                tile(s.agreed, "اتفاق مسجل") +
+                tile(s.revealRequests, "طلب فتح رقم") +
+                tile(s.blocked, "محاولة مرفوضة") +
+                tile(s.errors, "خطأ مسجل");
+            if (stamp) stamp.textContent = "آخر تحديث: " + fmtTime(Date.now());
+            updateInstallUI();
+
+            const blkBox = document.getElementById("healthBlocked");
+            if (blkBox) {
+                const blocked = Object.keys(errorLogs)
+                    .map(k => Object.assign({ key: k }, errorLogs[k] || {}))
+                    .filter(e => String(e.kind || "").indexOf("blocked_") === 0)
+                    .sort((a, b) => (b.at || 0) - (a.at || 0))
+                    .slice(0, 15);
+                blkBox.innerHTML = blocked.length === 0
+                    ? `<div style="font-size:11px; font-weight:800; color:#065f46; background:#dcfce7; border:1px solid #6ee7b7; border-radius:10px; padding:8px 10px;">مفيش محاولات مرفوضة.</div>`
+                    : blocked.map(e => `
+                <div style="padding:6px 0; border-bottom:1px solid #e2e8f0;">
+                    <div style="font-weight:900; color:#991b1b;">${e.kind === "blocked_phone" ? "🚫 رقم تليفون في رسالة" : "🚫 سب في رسالة"} — ${esc(e.role === "owner" ? "صاحب الإعلان" : "الطرف التاني")}</div>
+                    <div style="font-weight:700; color:#475569; word-break:break-word;">${esc(e.route || ("إعلان: " + (e.listingId || "-")))} • محادثة: ${esc(e.responderId || "-")}</div>
+                    <div style="font-weight:700; color:#64748b;">${esc(fmtDateTime(e.at))}</div>
+                    <div style="font-weight:700; color:#64748b; word-break:break-word;">نموذج مخفي: ${esc(e.message || "")}</div>
+                </div>`).join("");
+            }
+
+            const groups = {};
+            Object.keys(errorLogs).forEach(k => {
+                const e = errorLogs[k] || {};
+                if (String(e.kind || "").indexOf("blocked_") === 0) return;
+                const msg = String(e.message || "بدون رسالة").slice(0, 120);
+                if (!groups[msg]) groups[msg] = { count: 0, last: 0 };
+                groups[msg].count++;
+                if ((e.at || 0) > groups[msg].last) groups[msg].last = e.at || 0;
+            });
+            const rows = Object.keys(groups)
+                .map(m => ({ message: m, count: groups[m].count, last: groups[m].last }))
+                .sort((a, b) => b.last - a.last)
+                .slice(0, 20);
+            if (rows.length === 0) {
+                errBox.innerHTML = `<div style="font-size:12px; font-weight:800; color:#065f46; background:#dcfce7; border:1px solid #6ee7b7; border-radius:10px; padding:8px 10px;">✅ مفيش أخطاء مسجلة — التطبيق شغال تمام.</div>`;
+                return;
+            }
+            errBox.innerHTML = rows.map(r => `
+                <div style="padding:6px 0; border-bottom:1px solid #e2e8f0;">
+                    <div style="font-weight:800; color:#0f172a; word-break:break-word;">${esc(r.message)}</div>
+                    <div style="font-weight:700; color:#64748b; margin-top:2px;">${r.count} مرة • آخر مرة ${esc(fmtDateTime(r.last))}</div>
+                </div>`).join("");
+        }
+
+        let reopenAdminAfterGate = false;
+
+        function openGate(mode) {
+            gateMode = mode || (hasAdminPassword() ? "unlock" : "setup");
+            reopenAdminAfterGate = adminOpen();
+            if (reopenAdminAfterGate) closeModal("secretAdminModal");
+            renderGate();
+            openModal("adminGateModal");
+        }
+
+        function gateMsg(text, ok) {
+            const m = document.getElementById("gateMsg");
+            if (!m) return;
+            m.textContent = text;
+            m.style.color = ok ? "#065f46" : "#b91c1c";
+        }
+
+        function renderGate() {
+            const body = document.getElementById("gateBody");
+            const title = document.getElementById("gateTitle");
+            if (!body) return;
+            if (gateMode === "unlock") {
+                title.textContent = "🔐 افتح لوحة الإدارة";
+                body.innerHTML = `
+                    <div style="font-size:12px; font-weight:800; color:#475569; margin-bottom:10px; line-height:1.6;">اكتب كلمة السر اللي ظبطتها على الموبايل ده.</div>
+                    <div class="field"><label>كلمة السر:</label>
+                        <input type="password" id="gatePass" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
+                    </div>
+                    <div id="gateMsg" style="font-size:12px; font-weight:800; margin-bottom:8px;"></div>
+                    <button type="button" class="btn-action btn-gold" onclick="submitGate()">افتح اللوحة</button>`;
+            } else {
+                const changing = gateMode === "change";
+                title.textContent = changing ? "🔐 تغيير كلمة سر الإدارة" : "🔐 أول مرة: اختار كلمة سر";
+                body.innerHTML = `
+                    <div style="font-size:12px; font-weight:800; color:#475569; margin-bottom:10px; line-height:1.6;">
+                        ${changing
+                            ? "اختار كلمة سر جديدة للوحة على الموبايل ده."
+                            : "دي أول مرة تفتح فيها اللوحة على الموبايل ده. اختار كلمة سر خاصة بيك — مش موجودة في الملف، ومحدش يعرفها غيرك."}
+                    </div>
+                    <div class="field"><label>كلمة السر الجديدة:</label>
+                        <input type="password" id="gateNew" autocomplete="new-password">
+                    </div>
+                    <div class="field"><label>أكّد كلمة السر:</label>
+                        <input type="password" id="gateNew2" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitGate();}">
+                    </div>
+                    <div id="gateMsg" style="font-size:12px; font-weight:800; margin-bottom:8px;"></div>
+                    <button type="button" class="btn-action btn-gold" onclick="submitGate()">${changing ? "حفظ كلمة السر الجديدة" : "حفظ وفتح اللوحة"}</button>`;
+            }
+        }
+
+        function submitGate() {
+            if (gateMode === "unlock") {
+                const auth = getAuth();
+                const pw = document.getElementById("gatePass").value || "";
+                if (!pw) { gateMsg("اكتب كلمة السر الأول."); return; }
+                if (auth && hashPassword(pw, auth.salt) === auth.hash) {
+                    closeModal("adminGateModal");
+                    openAdminPanel();
+                } else {
+                    gateMsg("كلمة السر غلط. جرب تاني.");
+                }
+                return;
+            }
+            const a = document.getElementById("gateNew").value || "";
+            const b = document.getElementById("gateNew2").value || "";
+            if (a.length < 6) { gateMsg("كلمة السر لازم 6 حروف أو أرقام على الأقل."); return; }
+            if (a !== b) { gateMsg("الكلمتين مش زي بعض."); return; }
+            const salt = randomSalt();
+            localStorage.setItem(AUTH_KEY, JSON.stringify({ v: 1, alg: "sha256x1000", salt: salt, hash: hashPassword(a, salt), at: Date.now() }));
+            closeModal("adminGateModal");
+            if (gateMode === "change") alert("✅ تم تغيير كلمة السر على الموبايل ده.");
+            openAdminPanel();
+            reopenAdminAfterGate = false;
+        }
+
+        function openAdminPanel() {
+            document.getElementById("admVoda").value = localStorage.getItem("aswad_voda") || "01012345678";
+            document.getElementById("admInsta").value = localStorage.getItem("aswad_insta") || "asphalt@instapay";
+            document.getElementById("admHook").value = localStorage.getItem("aswad_webhook") || SHEET_HOOK || "";
+            ensureLogsListener();
+            renderAdminInsights();
+            renderHealth();
+            renderAdminItems();
+            renderAdminRequests();
+            renderAdminLogs();
+            openModal("secretAdminModal");
+        }
+
+        function renderAdminInsights() {
+            const dCount = listings.filter(e => e.postType === "driver").length;
+            const cCount = listings.filter(e => e.postType === "cargo").length;
+            const agreed = listings.filter(e => e.deal && e.deal.status === "agreed").length;
+            const box = document.getElementById("aiInsightsText");
+            if (!box) return;
+            box.innerHTML =
+                `• على السيرفر دلوقتي: <b>${dCount}</b> رحلة سائق و<b>${cCount}</b> طلب بضاعة و<b>${agreed}</b> اتفاق مسجل و<b>${logs.length}</b> حركة على الموبايل ده.<br>` +
+                `• التوصية: ركّز النشر في جروبات «راجع فاضي»، «سواقين جامبو»، «ثلاجات»، و«ربع نقل» لزيادة التوافق السريع.`;
+        }
+
+        function renderAdminItems() {
+            const box = document.getElementById("admItemsList");
+            if (!box) return;
+            if (listings.length === 0) { box.textContent = "مفيش إعلانات على السيرفر دلوقتي."; return; }
+            box.innerHTML = listings.map(e => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #e2e8f0; gap:8px;">
+                    <span><b>${esc(e.from)} ← ${esc(e.to)}</b> (${esc(e.carType)} - ${fmtPrice(e.price)} ج.م)${e.deal && e.deal.status === "agreed" ? " ✅" : ""}</span>
+                    <button type="button" style="background:#fee2e2; color:#b91c1c; border:none; padding:4px 8px; border-radius:6px; font-weight:800; cursor:pointer;" onclick="removeEntry('${esc(e.id)}')">حذف</button>
+                </div>
+            `).join("");
+        }
+
+        function removeEntry(id) {
+            if (!confirm("تحذف الإعلان ده من كل الموبايلات؟")) return;
+            listingsRef.child(id).remove()
+                .then(() => { renderAdminItems(); renderMatchedItems(); })
+                .catch(() => alert("⚠️ مفيش اتصال — الإعلان ماتحذفش."));
+        }
+
+        function renderAdminRequests() {
+            const box = document.getElementById("admRequestsList");
+            if (!box) return;
+            const rows = Object.keys(revealRequests)
+                .map(k => Object.assign({ id: k }, revealRequests[k]))
+                .sort((a, b) => (b.at || 0) - (a.at || 0))
+                .slice(0, 20);
+            const note = `<div style="font-size:11px; font-weight:800; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:7px 9px; margin-bottom:8px;">📄 رقم الموبايل نفسه في شيت جوجل، مش هنا. طابق الطلب بالخط والوقت.</div>`;
+            if (rows.length === 0) {
+                box.innerHTML = note + '<div style="font-size:12px; font-weight:700; color:#475569;">مفيش طلبات فتح أرقام لسه.</div>';
+                return;
+            }
+            box.innerHTML = note + rows.map(r => `
+                <div style="padding:6px 0; border-bottom:1px solid #e2e8f0; font-size:12px;">
+                    <div><b>${esc(r.route || "")}</b></div>
+                    <div style="color:#475569; font-weight:800;">${esc(r.by === "owner" ? "طلب من صاحب الإعلان" : "طلب من الطرف التاني")} • ${fmtPrice(r.amount)} ج.م</div>
+                    <div style="color:#64748b; font-weight:700;">${esc(fmtDateTime(r.at))} • إعلان ${esc(String(r.listingId || "").slice(0, 8))} • محادثة ${esc(String(r.responderId || "").slice(0, 8))}</div>
+                </div>
+            `).join("");
+        }
+
+        function saveAdminSettings() {
+            localStorage.setItem("aswad_voda", document.getElementById("admVoda").value.trim());
+            localStorage.setItem("aswad_insta", document.getElementById("admInsta").value.trim());
+            localStorage.setItem("aswad_webhook", document.getElementById("admHook").value.trim());
+            renderMatchedItems();
+            alert("✅ تم حفظ الإعدادات على الموبايل ده.");
+        }
+
+        function saveLog(row) {
+            logs.unshift(row);
+            localStorage.setItem("aswad_logs_v3", JSON.stringify(logs));
+            const hook = hookUrl();
+            if (hook) {
+                fetch(hook, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(row)
+                }).catch(() => {});
+            }
+        }
+
+        function renderAdminLogs() {
+            const box = document.getElementById("admLogsList");
+            if (logs.length === 0) {
+                box.textContent = "لا توجد حركات مسجلة بعد.";
+                return;
+            }
+            box.innerHTML = logs.map((l, i) => `
+                <div style="padding:5px 0; border-bottom:1px solid #e2e8f0;">
+                    <b>#${i + 1}</b> | ${esc(l.date)} | ${esc(l.action)} | ${esc(l.phone)} | ${esc(l.route)} | ${esc(l.price)} ج.م | ${esc(l.consent)}
+                </div>
+            `).join("");
+        }
+
+        function copySheetCode() {
+            const code = `function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("الحركات") || ss.insertSheet("الحركات");
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["التاريخ", "نوع الحركة", "الموبايل", "خط السير", "التفاصيل", "السعر", "المرجع", "الموافقة القانونية"]);
+  }
+  var d = JSON.parse(e.postData.contents);
+  sheet.appendRow([new Date(), d.action, d.phone, d.route, d.details, d.price, d.ref, d.consent]);
+  return ContentService.createTextOutput("OK");
+}
+
+function generateWeeklyReport() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var logSheet = ss.getSheetByName("الحركات");
+  var repSheet = ss.getSheetByName("تقرير السوق") || ss.insertSheet("تقرير السوق");
+  if (repSheet.getLastRow() === 0) {
+    repSheet.appendRow(["تاريخ التقرير", "إجمالي الحركات", "عدد الصفقات المؤكدة", "توصية التعديل"]);
+  }
+  var rows = logSheet ? logSheet.getDataRange().getValues() : [];
+  var total = Math.max(0, rows.length - 1);
+  var deals = rows.filter(function(r){ return String(r[1]).indexOf("توافق") !== -1; }).length;
+  repSheet.appendRow([new Date(), total, deals, "راجع أكثر الخطوط حركة وعدّل الأسعار الاسترشادية حسب العرض والطلب"]);
+}`;
+            navigator.clipboard.writeText(code);
+            alert("✅ تم نسخ كود Google Sheet + التقرير! الصقه في Extensions > Apps Script ثم اعمل Deploy > Web App.");
+        }
+
+        function exportCSV() {
+            if (logs.length === 0) return alert("لا توجد حركات لتصديرها.");
+            let csv = "\uFEFFالتاريخ,نوع الحركة,الموبايل,خط السير,التفاصيل,السعر,المرجع,الموافقة القانونية\n";
+            logs.forEach(l => {
+                csv += `"${l.date}","${l.action}","${l.phone}","${l.route}","${l.details}","${l.price}","${l.ref}","${l.consent}"\n`;
+            });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+            a.download = "aswad_alasfalt_data.csv";
+            a.click();
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add("open"); }
+        function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+        window.onload = function () {
+            renderMatchedItems();
+            renderMyThreads();
+            renderMyAds();
+        };
+    </script>
+</body>
+  </html>
