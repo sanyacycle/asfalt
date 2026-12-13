@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
@@ -984,15 +985,21 @@
         //  طبقة البيانات: Firebase Realtime Database (نفس مشروع ثانية سيكل)
         //  كل حاجة تحت asfalt/ ومفيش أي رقم موبايل بيتخزن هنا خالص.
         // =====================================================================
-        const firebaseConfig = { databaseURL: "https://sanya-cycle-default-rtdb.europe-west1.firebasedatabase.app" };
+        const firebaseConfig = {
+            apiKey: "AIzaSyDg8MNJd9N-y_JOFf40R0uHyzkGzUo9J9o",
+            authDomain: "sanya-cycle.firebaseapp.com",
+            databaseURL: "https://sanya-cycle-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "sanya-cycle"
+        };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
         const ROOT = "asfalt";
+        const auth = firebase.auth();
         const listingsRef = db.ref(ROOT + "/listings");
         const threadsRef = db.ref(ROOT + "/threads");
         const requestsRef = db.ref(ROOT + "/reveal_requests");
-        const logsRef = db.ref(ROOT + "/logs");
+        let logsRef = null;   // /asfalt/logs/<uid> — كل جهاز بيقرا سجله هو بس
 
         // ---------- التقاط الأخطاء: صامت تماماً، مفيش أي حاجة بتظهر للمستخدم ----------
         const MAX_LOGS = 200;
@@ -1002,7 +1009,7 @@
         function logError(kind, message, source, line) {
             try {
                 const msg = String(message || "").slice(0, 400);
-                if (!msg) return;
+                if (!msg || !logsRef) return;
                 const sig = kind + "|" + msg;
                 const now = Date.now();
                 if (recentErrorSigs[sig] && now - recentErrorSigs[sig] < 5000) return;
@@ -1048,16 +1055,10 @@
         // سيبه فاضي واستخدم خانة اللينك في لوحة الإدارة، أو الصق اللينك هنا عشان الشيت يستقبل من أي موبايل.
         const SHEET_HOOK = "";
 
-        // كل موبايل بياخد رقم تعريفي عشوائي (مش رقم تليفون) عشان نعرف مين صاحب الإعلان ومين اللي بيكلمه
-        function getDeviceId() {
-            let id = localStorage.getItem("aswad_device_v4");
-            if (!id) {
-                id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-                localStorage.setItem("aswad_device_v4", id);
-            }
-            return id;
-        }
-        const MY_ID = getDeviceId();
+        // هوية الجهاز = uid من Firebase Anonymous Auth (ثابت على نفس الموبايل، ومش رقم تليفون).
+        // المحادثات بتتخزن تحت الـ uid ده، وقواعد Firebase بتسمح للطرفين بس بقراءتها.
+        let MY_ID = null;
+        const NOT_READY_MSG = "جاري التجهيز — استنى ثانية وجرب تاني.";
 
         let listings = [];
         let allThreads = {};
@@ -1106,6 +1107,7 @@
                 renderAdminItems();
                 renderHealth();
             }
+            syncThreadSubs();
         }, () => {
             const t = document.getElementById("liveTickerText");
             if (t) t.textContent = "مفيش اتصال بالسيرفر دلوقتي — اتأكد من النت وافتح الصفحة تاني";
@@ -1113,17 +1115,58 @@
             if (dot) dot.style.background = "#ef4444";
         });
 
-        threadsRef.on("value", snap => {
-            allThreads = snap.val() || {};
-            renderMyThreads();
-            renderMyAds();
-            if (currentThread) { renderChatMessages(); renderChatStatus(); }
-        });
+        // ---------- المحادثات: كل محادثة بتتقرا لوحدها ----------
+        // القواعد بتسمح بالقراءة للطرفين بس، فمينفعش نقرا شجرة المحادثات كلها مرة واحدة.
+        const threadSubs = {};
+        function myThreadListingIds() {
+            try { return JSON.parse(localStorage.getItem("asfalt_my_threads_v1") || "[]"); } catch (e) { return []; }
+        }
+        function rememberThreadListing(id) {
+            if (!id) return;
+            const ids = myThreadListingIds();
+            if (ids.indexOf(id) < 0) { ids.push(id); try { localStorage.setItem("asfalt_my_threads_v1", JSON.stringify(ids)); } catch (e) {} }
+        }
+        // صاحب الإعلان: بيقرا كل المحادثات اللي على إعلاناته
+        function subscribeOwnListingThreads(listingId) {
+            const key = "own:" + listingId;
+            if (!MY_ID || threadSubs[key]) return;
+            threadSubs[key] = threadsRef.child(listingId);
+            threadSubs[key].on("value", snap => {
+                allThreads[listingId] = snap.val() || {};
+                renderMyThreads(); renderMyAds();
+                if (currentThread) { renderChatMessages(); renderChatStatus(); }
+            }, () => {});
+        }
+        // الطرف التاني: بيقرا محادثته هو بس
+        function subscribeMyThread(listingId) {
+            const key = listingId + "|" + MY_ID;
+            if (!MY_ID || threadSubs[key]) return;
+            threadSubs[key] = threadsRef.child(listingId).child(MY_ID);
+            threadSubs[key].on("value", snap => {
+                if (!allThreads[listingId]) allThreads[listingId] = {};
+                const v = snap.val();
+                if (v) allThreads[listingId][MY_ID] = v; else delete allThreads[listingId][MY_ID];
+                renderMyThreads(); renderMyAds();
+                if (currentThread) { renderChatMessages(); renderChatStatus(); }
+            }, () => {});
+        }
+        function syncThreadSubs() {
+            if (!MY_ID) return;
+            listings.filter(l => l.ownerId === MY_ID).forEach(l => subscribeOwnListingThreads(l.id));
+            myThreadListingIds().forEach(id => subscribeMyThread(id));
+        }
 
-        requestsRef.on("value", snap => {
-            revealRequests = snap.val() || {};
-            if (adminOpen()) { renderAdminRequests(); renderHealth(); }
-        });
+        let realtimeStarted = false;
+        function startRealtime() {
+            if (realtimeStarted || !MY_ID) return;
+            realtimeStarted = true;
+            logsRef = db.ref(ROOT + "/logs/" + MY_ID);
+            requestsRef.child(MY_ID).on("value", snap => {
+                revealRequests = snap.val() || {};
+                if (adminOpen()) { renderAdminRequests(); renderHealth(); }
+            }, () => {});
+            syncThreadSubs();
+        }
 
         // ---------- شاشة الافتتاح: مرة واحدة في الجلسة، وأول قيمة من Firebase أو 1.2 ثانية ----------
         (function runSplash() {
@@ -1612,6 +1655,7 @@
                 alert("وافق على الشروط القانونية أولاً.");
                 return;
             }
+            if (!MY_ID) { alert(NOT_READY_MSG); return; }
             const loc = document.getElementById("dLocInput").value.trim() || "مصر";
             const from = document.getElementById("dFromInput").value.trim() || loc;
             const to = document.getElementById("dToInput").value.trim() || "القاهرة";
@@ -1669,6 +1713,7 @@
                 alert("وافق على الشروط القانونية أولاً.");
                 return;
             }
+            if (!MY_ID) { alert(NOT_READY_MSG); return; }
             const loc = document.getElementById("cLocInput").value.trim();
             const from = document.getElementById("cFromInput").value.trim() || loc;
             const to = document.getElementById("cToInput").value.trim();
@@ -1723,7 +1768,12 @@
         // =====================================================================
         //  المحادثة الحقيقية بين الطرفين + تسجيل الاتفاق
         // =====================================================================
-        function openNego(id) { openThread(id, MY_ID); }
+        function openNego(id) {
+            if (!MY_ID) { alert(NOT_READY_MSG); return; }
+            rememberThreadListing(id);
+            subscribeMyThread(id);
+            openThread(id, MY_ID);
+        }
 
         function openThread(listingId, responderId) {
             let listing = listings.find(x => x.id === listingId);
@@ -1992,6 +2042,7 @@
         function requestReveal() {
             const l = activeDeal;
             if (!l || !currentThread) return;
+            if (!MY_ID) { alert(NOT_READY_MSG); return; }
             const t = currentThreadData();
             if (t && t.meta && t.meta.revealRequest) {
                 alert("طلبك اتبعت قبل كده — الإدارة هتتواصل معاك على واتساب.");
@@ -2022,7 +2073,7 @@
 
             // في Firebase: طلب من غير أي رقم، عشان الإدارة تشوفه من أي موبايل
             const rid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-            requestsRef.child(rid).set({
+            requestsRef.child(MY_ID).child(rid).set({
                 listingId: currentThread.listingId,
                 responderId: currentThread.responderId,
                 by: currentThread.role,
@@ -2445,6 +2496,21 @@ function generateWeeklyReport() {
             renderMyThreads();
             renderMyAds();
         };
+
+        // ---------- التشغيل: دخول مجهول أولاً، وبعد كده كل حاجة ماشية بالـ uid ----------
+        (function bootAuth() {
+            auth.onAuthStateChanged(user => {
+                if (!user) return;
+                MY_ID = user.uid;
+                startRealtime();
+                renderMyThreads();
+                renderMyAds();
+                if (adminOpen()) { renderAdminRequests(); renderHealth(); }
+            });
+            auth.signInAnonymously().catch(() => {
+                // لو الدخول فشل: التصفح شغال، لكن النشر والمحادثات محتاجة نت
+            });
+        })();
     </script>
 </body>
   </html>
