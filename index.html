@@ -422,6 +422,7 @@
             white-space: nowrap;
         }
         .badge-done { background:#065f46; border:1px solid #065f46; color:#ecfdf5; font-size:11px; font-weight:900; padding:3px 9px; border-radius:99px; white-space:nowrap; }
+        .btn-repost { background:#0f172a; color:#fbbf24; border:none; border-radius:12px; padding:9px 13px; font-family:inherit; font-size:12px; font-weight:900; cursor:pointer; white-space:nowrap; }
         #asfaltToast {
             position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
             background: #0f172a; color: #fbbf24; font-family: inherit; font-size: 13px; font-weight: 900;
@@ -616,6 +617,16 @@
                     <button type="button" class="choice-btn" onclick="selectCargoGoods('تاني', this)">تاني</button>
                 </div>
                 <div class="chip-note">ده نوع البضاعة اللي هيتكتب في طلبك.</div>
+            </div>
+
+            <div class="field">
+                <label>حجم الحمولة:</label>
+                <div class="choice-group" id="cLoadChoices">
+                    <button type="button" class="choice-btn active" onclick="selectCargoLoad('كامل', this)">كامل</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoLoad('نص', this)">نص</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoLoad('حتة ع الماشي', this)">حتة ع الماشي</button>
+                </div>
+                <div class="chip-note">ده حجم الحمولة اللي هيتكتب في طلبك — الحتة ع الماشي بتسيب باقي العربية لحمولة تانية.</div>
             </div>
 
             <div class="field">
@@ -1097,6 +1108,7 @@
         let dCar = "جامبو";
         let dWhen = "الآن";
         let cGoods = "خضار وفاكهة";
+        let cLoad = "كامل";
         let cNeedCar = "جامبو";
         let showAllMode = false;
 
@@ -1347,6 +1359,12 @@
         function selectCargoGoods(val, btn) {
             cGoods = val;
             document.querySelectorAll("#cGoodsChoices .choice-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
+        function selectCargoLoad(val, btn) {
+            cLoad = val;
+            document.querySelectorAll("#cLoadChoices .choice-btn").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
         }
 
@@ -1679,7 +1697,7 @@
                         <div class="route-title">${esc(item.from)} ← ${esc(item.to)}</div>
                         <span class="time-pill">${esc(item.when)}</span>
                     </div>
-                    <div class="card-sub">${esc(item.goods)} • العربية: <b>${esc(item.carType)}</b>${agreed ? ' • <span class="badge-agreed">تم الاتفاق ✅</span>' : ""}</div>
+                    <div class="card-sub">${esc(item.goods)}${loadTag(item)} • العربية: <b>${esc(item.carType)}</b>${agreed ? ' • <span class="badge-agreed">تم الاتفاق ✅</span>' : ""}</div>
                     <div class="card-foot">
                         ${doneBtnHtml(item)}
                         <button class="btn-nego" onclick="openNego('${esc(item.id)}')">${agreed ? "افتح المحادثة 💬" : "تفاوض سري ←"}</button>
@@ -1781,6 +1799,7 @@
                 postType: "cargo",
                 goods: cGoods,
                 cargo: cGoods,
+                loadSize: cLoad,
                 carType: cNeedCar,
                 when: "الآن",
                 from: from,
@@ -2095,7 +2114,12 @@
 
         function doneBtnHtml(l) {
             if (!l || !l.deal || l.deal.status !== "agreed") return "";
-            if (isDealDone(l)) return '<span class="badge-done">تمت ✅</span>';
+            if (isDealDone(l)) {
+                const again = iAmDealParty(l)
+                    ? ` <button type="button" class="btn-repost" onclick="repostTrip('${esc(l.id)}')">سجّل رحلة جديدة</button>`
+                    : "";
+                return '<span class="badge-done">تمت ✅</span>' + again;
+            }
             if (!iAmDealParty(l)) return "";
             return `<button type="button" class="btn-done" onclick="markDone('${esc(l.id)}')">تمت</button>`;
         }
@@ -2123,6 +2147,49 @@
                     }
                 })
                 .catch(() => alert("⚠️ مفيش اتصال — النقلة ماتسجلتش، جرب تاني."));
+        }
+
+        // ---------- «سجّل رحلة جديدة»: نفس العربية ونفس الخط جاهزين، من غير أي كتابة ----------
+        function pickChoice(sel, val) {
+            const btns = Array.prototype.slice.call(document.querySelectorAll(sel + " .choice-btn"));
+            const hit = btns.filter(b => String(b.textContent || "").trim() === String(val || "").trim())[0];
+            if (hit) hit.click();
+            return !!hit;
+        }
+
+        function lastPhoneOnDevice() {
+            const hit = logs.filter(x => x && isEgyptMobile(x.phone))[0];
+            return hit ? hit.phone : "";
+        }
+
+        function repostTrip(listingId) {
+            if (!MY_ID) { alert(NOT_READY_MSG); return; }
+            const l = listings.find(x => x.id === listingId);
+            if (!l) { toast("الإعلان ده مش موجود دلوقتي"); return; }
+            const side = (l.ownerId === MY_ID) ? l.postType : (l.postType === "cargo" ? "driver" : "cargo");
+            const phone = lastPhoneOnDevice();
+            if (side === "driver") {
+                showPage("driver");
+                pickChoice("#dCarChoices", l.carType);
+                document.getElementById("dLocInput").value = l.from || "";
+                document.getElementById("dFromInput").value = l.from || "";
+                document.getElementById("dToInput").value = l.to || "";
+                document.getElementById("dPriceInput").value = l.price || "";
+                document.getElementById("dPhoneInput").value = phone;
+            } else {
+                showPage("cargo");
+                pickChoice("#cGoodsChoices", l.cargo || l.goods);
+                pickChoice("#cLoadChoices", l.loadSize || "كامل");
+                pickChoice("#cNeedCarChoices", l.carType);
+                document.getElementById("cLocInput").value = l.from || "";
+                document.getElementById("cFromInput").value = l.from || "";
+                document.getElementById("cToInput").value = l.to || "";
+                document.getElementById("cAmountInput").value = l.price || "";
+                document.getElementById("cPhoneInput").value = phone;
+            }
+            const form = document.getElementById(side === "driver" ? "driverPage" : "cargoPage");
+            if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+            toast(side === "driver" ? "جهزنا رحلتك — دوس «سجّل رحلتي»" : "جهزنا طلبك — دوس «انشر طلب النقل»");
         }
 
         function requestReveal() {
@@ -2244,7 +2311,7 @@
                         <div class="route-title">${esc(l.from)} ← ${esc(l.to)}</div>
                         <span class="time-pill">${esc(roleLabel)}</span>
                     </div>
-                    <div class="card-sub">${esc(l.goods)} • ${esc(l.carType)}${agreed ? ' • <span class="badge-agreed">تم الاتفاق ✅</span>' : ""}</div>
+                    <div class="card-sub">${esc(l.goods)}${loadTag(l)} • ${esc(l.carType)}${agreed ? ' • <span class="badge-agreed">تم الاتفاق ✅</span>' : ""}</div>
                     <div class="thread-last">💬 ${esc(lastLine)}</div>
                 </div>`;
             }).join("");
@@ -2480,6 +2547,28 @@
             return "تاني";
         }
 
+        const LOAD_SIZES = ["كامل", "نص", "حتة ع الماشي", "غير محدد"];
+
+        function loadSizeOf(l) {
+            if (!l || l.postType !== "cargo") return "";
+            const raw = normalizeAr(l.loadSize || "");
+            if (!raw) return "غير محدد";
+            for (let i = 0; i < LOAD_SIZES.length; i++) {
+                if (normalizeAr(LOAD_SIZES[i]) === raw) return LOAD_SIZES[i];
+            }
+            if (raw.indexOf("حت") >= 0) return "حتة ع الماشي";
+            if (raw.indexOf("نص") >= 0 || raw.indexOf("نصف") >= 0) return "نص";
+            if (raw.indexOf("كامل") >= 0) return "كامل";
+            return "غير محدد";
+        }
+
+        function loadTag(l) {
+            const sz = loadSizeOf(l);
+            return (sz && sz !== "كامل") ? ` • <b style="color:#7c3aed;">${esc(sz)}</b>` : "";
+        }
+
+        function isPartial(l) { const sz = loadSizeOf(l); return sz === "نص" || sz === "حتة ع الماشي"; }
+
         function aBar(n, max, color) {
             const w = max > 0 ? Math.round(n / max * 100) : 0;
             return `<div style="height:6px; border-radius:99px; background:#e2e8f0; margin:2px 0 5px;"><div style="height:6px; border-radius:99px; background:${color}; width:${w}%;"></div></div>`;
@@ -2501,14 +2590,22 @@
             const rmap = {};
             rows.forEach(l => {
                 const k = normalizeAr(l.from) + "→" + normalizeAr(l.to);
-                if (!rmap[k]) rmap[k] = { n: 0, done: 0, from: l.from, to: l.to };
+                if (!rmap[k]) rmap[k] = { n: 0, done: 0, part: 0, from: l.from, to: l.to };
                 rmap[k].n++;
                 if (l.deal && l.deal.done) rmap[k].done++;
+                if (isPartial(l)) rmap[k].part++;
             });
             const routes = Object.keys(rmap).map(k => rmap[k]).sort((a, b) => b.n - a.n);
             const top = routes.slice(0, 5);
             const maxRoute = top.length ? top[0].n : 0;
             const repeat = routes.filter(r => r.n >= 2);
+
+            // ---- حجم الحمولة ----
+            const smap = {};
+            rows.forEach(l => { const sz = loadSizeOf(l); if (sz) smap[sz] = (smap[sz] || 0) + 1; });
+            const sizes = LOAD_SIZES.map(c => ({ name: c, n: smap[c] || 0 })).filter(c => c.n > 0 || c.name !== "غير محدد");
+            const maxSize = sizes.reduce((m, c) => Math.max(m, c.n), 0);
+            const partRoutes = routes.filter(r => r.part > 0).sort((a, b) => b.part - a.part);
 
             // ---- نوع البضاعة ----
             const cmap = {};
@@ -2560,10 +2657,25 @@
             html += top.map(r => `
                 <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#0f172a;">
                     <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(r.from)} ← ${esc(r.to)}</span>
-                    <b style="white-space:nowrap;">${r.n}${r.done ? " • تمت " + r.done : ""}</b>
+                    <b style="white-space:nowrap;">${r.n}${r.part ? " • جزئي " + r.part : ""}${r.done ? " • تمت " + r.done : ""}</b>
                 </div>${aBar(r.n, maxRoute, "#f59e0b")}`).join("");
 
             // نوع البضاعة
+            html += sec("🚚 حجم الحمولة");
+            html += sizes.map(c => `
+                <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#0f172a;">
+                    <span>${esc(c.name)}</span><b>${c.n}</b>
+                </div>${aBar(c.n, maxSize, "#a855f7")}`).join("");
+
+            if (partRoutes.length) {
+                html += sec("🚚 خطوط فيها حمولات جزئية (نص / حتة)");
+                html += partRoutes.slice(0, 4).map(r => `
+                    <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#0f172a;">
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(r.from)} ← ${esc(r.to)}</span>
+                        <b style="white-space:nowrap;">${r.part} من ${r.n}</b>
+                    </div>${aBar(r.part, r.n, "#a855f7")}`).join("");
+            }
+
             html += sec("📦 نوع البضاعة");
             html += cargos.map(c => `
                 <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#0f172a;">
