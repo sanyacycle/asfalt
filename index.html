@@ -409,6 +409,27 @@
         .chat-input-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
         .chat-input-row input { padding:9px 11px; font-size:13px; }
         .badge-agreed { background:#dcfce7; border:1px solid #6ee7b7; color:#065f46; font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px; }
+        .btn-done {
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .badge-done { background:#065f46; border:1px solid #065f46; color:#ecfdf5; font-size:11px; font-weight:900; padding:3px 9px; border-radius:99px; white-space:nowrap; }
+        #asfaltToast {
+            position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+            background: #0f172a; color: #fbbf24; font-family: inherit; font-size: 13px; font-weight: 900;
+            padding: 10px 18px; border-radius: 14px; box-shadow: 0 8px 22px rgba(15,23,42,.25);
+            opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 9999;
+            max-width: 86vw; text-align: center;
+        }
+        #asfaltToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         .thread-card { cursor:pointer; }
         .thread-last { font-size:12px; font-weight:800; color:#475569; margin-top:4px; }
         .badge-own { background:#e0f2fe; border:1px solid #7dd3fc; color:#075985; font-size:11px; font-weight:900; padding:2px 9px; border-radius:99px; white-space:nowrap; }
@@ -586,11 +607,13 @@
             <div class="field">
                 <label>نوع البضاعة:</label>
                 <div class="choice-group" id="cGoodsChoices">
-                    <button type="button" class="choice-btn active" onclick="selectCargoGoods('خضار وفواكه', this)">خضار وفواكه</button>
+                    <button type="button" class="choice-btn active" onclick="selectCargoGoods('خضار وفاكهة', this)">خضار وفاكهة</button>
                     <button type="button" class="choice-btn" onclick="selectCargoGoods('مواد غذائية', this)">مواد غذائية</button>
-                    <button type="button" class="choice-btn" onclick="selectCargoGoods('حديد', this)">حديد</button>
                     <button type="button" class="choice-btn" onclick="selectCargoGoods('أسمنت', this)">أسمنت</button>
-                    <button type="button" class="choice-btn" onclick="selectCargoGoods('أجهزة / حتة ع الماشي', this)">أجهزة / حتة ع الماشي</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoGoods('حديد', this)">حديد</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoGoods('خشب', this)">خشب</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoGoods('مواسير', this)">مواسير</button>
+                    <button type="button" class="choice-btn" onclick="selectCargoGoods('تاني', this)">تاني</button>
                 </div>
                 <div class="chip-note">ده نوع البضاعة اللي هيتكتب في طلبك.</div>
             </div>
@@ -744,6 +767,11 @@
             <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:14px; padding:12px; margin-bottom:12px;">
                 <div style="font-size:13px; font-weight:900; color:#92400e; margin-bottom:4px;">🧠 قراءة السوق والتعديلات المقترحة:</div>
                 <div id="aiInsightsText" style="font-size:12px; color:#78350f; font-weight:700;"></div>
+            </div>
+
+            <div style="background:#f8fafc; border:1.5px solid #0f172a; border-radius:14px; padding:12px; margin-bottom:12px;">
+                <div style="font-size:13px; font-weight:900; margin-bottom:8px;">📊 تحليل الشغل الحقيقي</div>
+                <div id="admAnalytics" style="font-size:12px; font-weight:800; color:#334155;"></div>
             </div>
 
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; margin-bottom:12px;">
@@ -1068,7 +1096,7 @@
         let currentPage = "driver"; // 'driver' or 'cargo'
         let dCar = "جامبو";
         let dWhen = "الآن";
-        let cGoods = "خضار وفواكه";
+        let cGoods = "خضار وفاكهة";
         let cNeedCar = "جامبو";
         let showAllMode = false;
 
@@ -1079,6 +1107,19 @@
             return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
         }
         function fmtPrice(v) { return Number(v || 0).toLocaleString(); }
+        let toastTimer = null;
+        function toast(msg) {
+            let el = document.getElementById("asfaltToast");
+            if (!el) {
+                el = document.createElement("div");
+                el.id = "asfaltToast";
+                document.body.appendChild(el);
+            }
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+        }
         function fmtTime(ts) {
             if (!ts) return "";
             try { return new Date(ts).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); }
@@ -1100,7 +1141,7 @@
             renderMatchedItems();
             renderMyThreads();
             renderMyAds();
-            if (adminOpen()) renderHealth();
+            if (adminOpen()) { renderHealth(); renderAdminAnalysis(); }
             if (currentThread) { renderChatStatus(); renderChatMessages(); }
             if (document.getElementById("secretAdminModal").classList.contains("open")) {
                 renderAdminInsights();
@@ -1574,6 +1615,7 @@
                         <div class="own-actions">
                             <button class="btn-nego" onclick="openOwnThreads('${esc(l.id)}')">${ths.length ? "المحادثات (" + ths.length + ")" : "المحادثات"}</button>
                             <button class="btn-mini-danger" onclick="deleteOwnListing('${esc(l.id)}')">حذف إعلانك</button>
+                            ${doneBtnHtml(l)}
                         </div>
                         <div class="price-block">
                             <div class="price-hint">سعرك المعلن:</div>
@@ -1639,6 +1681,7 @@
                     </div>
                     <div class="card-sub">${esc(item.goods)} • العربية: <b>${esc(item.carType)}</b>${agreed ? ' • <span class="badge-agreed">تم الاتفاق ✅</span>' : ""}</div>
                     <div class="card-foot">
+                        ${doneBtnHtml(item)}
                         <button class="btn-nego" onclick="openNego('${esc(item.id)}')">${agreed ? "افتح المحادثة 💬" : "تفاوض سري ←"}</button>
                         <div class="price-block">
                             <div class="price-hint">${priceLabel}</div>
@@ -1737,6 +1780,7 @@
             const obj = {
                 postType: "cargo",
                 goods: cGoods,
+                cargo: cGoods,
                 carType: cNeedCar,
                 when: "الآن",
                 from: from,
@@ -2037,6 +2081,48 @@
                     renderChatMessages();
                 })
                 .catch(() => alert("⚠️ مفيش اتصال — الاتفاق ماتسجلش، جرب تاني."));
+        }
+
+        // ---------- «تمت»: تسجيل إن النقلة خلصت (زرار واحد على الكارت، للطرفين بس) ----------
+        function isDealDone(l) { return !!(l && l.deal && l.deal.done); }
+
+        function iAmDealParty(l) {
+            if (!l || !MY_ID) return false;
+            if (l.ownerId === MY_ID) return true;
+            const byResp = allThreads[l.id] || {};
+            return !!byResp[MY_ID];
+        }
+
+        function doneBtnHtml(l) {
+            if (!l || !l.deal || l.deal.status !== "agreed") return "";
+            if (isDealDone(l)) return '<span class="badge-done">تمت ✅</span>';
+            if (!iAmDealParty(l)) return "";
+            return `<button type="button" class="btn-done" onclick="markDone('${esc(l.id)}')">تمت</button>`;
+        }
+
+        function markDone(listingId) {
+            if (!MY_ID) { alert(NOT_READY_MSG); return; }
+            const l = listings.find(x => x.id === listingId);
+            if (!l || !l.deal || l.deal.status !== "agreed") { toast("الاتفاق لسه مسجلش على النقلة دي"); return; }
+            if (isDealDone(l)) { toast("النقلة دي متسجلة خلاص ✅"); return; }
+            const role = l.ownerId === MY_ID ? "owner" : "responder";
+            const doneRef = listingsRef.child(listingId).child("deal").child("done");
+            doneRef.transaction(cur => cur ? undefined : { at: firebase.database.ServerValue.TIMESTAMP, by: role, byId: MY_ID })
+                .then(res => {
+                    if (!res || !res.committed) { toast("النقلة دي متسجلة خلاص ✅"); return; }
+                    toast("تمت ✅ — النقلة اتسجلت");
+                    const byResp = allThreads[listingId] || {};
+                    const respId = role === "owner" ? Object.keys(byResp)[0] : MY_ID;
+                    if (respId) {
+                        threadsRef.child(listingId).child(respId).child("messages").push({
+                            from: role,
+                            kind: "system",
+                            at: firebase.database.ServerValue.TIMESTAMP,
+                            text: "تمت النقلة ✅"
+                        }).catch(() => {});
+                    }
+                })
+                .catch(() => alert("⚠️ مفيش اتصال — النقلة ماتسجلتش، جرب تاني."));
         }
 
         function requestReveal() {
@@ -2355,6 +2441,7 @@
             document.getElementById("admHook").value = localStorage.getItem("aswad_webhook") || SHEET_HOOK || "";
             ensureLogsListener();
             renderAdminInsights();
+            renderAdminAnalysis();
             renderHealth();
             renderAdminItems();
             renderAdminRequests();
@@ -2371,6 +2458,149 @@
             box.innerHTML =
                 `• على السيرفر دلوقتي: <b>${dCount}</b> رحلة سائق و<b>${cCount}</b> طلب بضاعة و<b>${agreed}</b> اتفاق مسجل و<b>${logs.length}</b> حركة على الموبايل ده.<br>` +
                 `• التوصية: ركّز النشر في جروبات «راجع فاضي»، «سواقين جامبو»، «ثلاجات»، و«ربع نقل» لزيادة التوافق السريع.`;
+        }
+
+        // ---------- تحليل السوق من الإعلانات الحقيقية (قراءة بس، مفيش خدمة خارجية) ----------
+        const CARGO_TYPES = ["خضار وفاكهة", "مواد غذائية", "أسمنت", "حديد", "خشب", "مواسير", "تاني"];
+        const DAY_NAMES = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+
+        function cargoOf(l) {
+            if (!l || l.postType !== "cargo") return "";
+            const raw = normalizeAr(l.cargo || l.goods || "");
+            if (!raw) return "تاني";
+            for (let i = 0; i < CARGO_TYPES.length; i++) {
+                if (normalizeAr(CARGO_TYPES[i]) === raw) return CARGO_TYPES[i];
+            }
+            if (raw.indexOf("خضار") >= 0 || raw.indexOf("فاكه") >= 0) return "خضار وفاكهة";
+            if (raw.indexOf("غذائ") >= 0) return "مواد غذائية";
+            if (raw.indexOf("اسمنت") >= 0) return "أسمنت";
+            if (raw.indexOf("حديد") >= 0) return "حديد";
+            if (raw.indexOf("خشب") >= 0) return "خشب";
+            if (raw.indexOf("مواسير") >= 0 || raw.indexOf("انابيب") >= 0) return "مواسير";
+            return "تاني";
+        }
+
+        function aBar(n, max, color) {
+            const w = max > 0 ? Math.round(n / max * 100) : 0;
+            return `<div style="height:6px; border-radius:99px; background:#e2e8f0; margin:2px 0 5px;"><div style="height:6px; border-radius:99px; background:${color}; width:${w}%;"></div></div>`;
+        }
+
+        function renderAdminAnalysis() {
+            const box = document.getElementById("admAnalytics");
+            if (!box) return;
+            if (!listings.length) {
+                box.innerHTML = '<div style="color:#475569;">مفيش إعلانات على السيرفر لسه — أول ما ينزل شغل هيتحلل هنا أوتوماتيك.</div>';
+                return;
+            }
+
+            const rows = listings.slice();
+            const agreed = rows.filter(l => l.deal && l.deal.status === "agreed").length;
+            const doneList = rows.filter(l => l.deal && l.deal.done);
+
+            // ---- الخطوط ----
+            const rmap = {};
+            rows.forEach(l => {
+                const k = normalizeAr(l.from) + "→" + normalizeAr(l.to);
+                if (!rmap[k]) rmap[k] = { n: 0, done: 0, from: l.from, to: l.to };
+                rmap[k].n++;
+                if (l.deal && l.deal.done) rmap[k].done++;
+            });
+            const routes = Object.keys(rmap).map(k => rmap[k]).sort((a, b) => b.n - a.n);
+            const top = routes.slice(0, 5);
+            const maxRoute = top.length ? top[0].n : 0;
+            const repeat = routes.filter(r => r.n >= 2);
+
+            // ---- نوع البضاعة ----
+            const cmap = {};
+            rows.forEach(l => { const c = cargoOf(l); if (c) cmap[c] = (cmap[c] || 0) + 1; });
+            const cargos = CARGO_TYPES.map(c => ({ name: c, n: cmap[c] || 0 }));
+            const maxCargo = cargos.reduce((m, c) => Math.max(m, c.n), 0);
+
+            // ---- الأيام والساعات ----
+            const dayPosted = [0, 0, 0, 0, 0, 0, 0], dayDone = [0, 0, 0, 0, 0, 0, 0];
+            const hourPosted = {}, hourDone = {};
+            rows.forEach(l => {
+                if (l.createdAt) {
+                    const d = new Date(l.createdAt);
+                    dayPosted[d.getDay()]++;
+                    hourPosted[d.getHours()] = (hourPosted[d.getHours()] || 0) + 1;
+                }
+                const dd = l.deal && l.deal.done && l.deal.done.at;
+                if (dd) {
+                    const d = new Date(dd);
+                    dayDone[d.getDay()]++;
+                    hourDone[d.getHours()] = (hourDone[d.getHours()] || 0) + 1;
+                }
+            });
+            const topHours = obj => Object.keys(obj).map(h => ({ h: Number(h), n: obj[h] })).sort((a, b) => b.n - a.n).slice(0, 3);
+            const hourLabel = h => (h < 12 ? h + "ص" : (h === 12 ? "12م" : (h - 12) + "م"));
+            const hourLine = obj => {
+                const t = topHours(obj);
+                return t.length ? t.map(x => `${hourLabel(x.h)} (${x.n})`).join(" • ") : "—";
+            };
+
+            // ---- اتجاه واحد بدون راجع ----
+            const dir = {};
+            rows.forEach(l => {
+                const a = normalizeAr(l.from), b = normalizeAr(l.to);
+                if (!a || !b || a === b) return;
+                const k = a + "→" + b;
+                if (!dir[k]) dir[k] = { n: 0, a: a, b: b, from: l.from, to: l.to };
+                dir[k].n++;
+            });
+            const oneWay = Object.keys(dir).map(k => dir[k]).filter(d => !dir[d.b + "→" + d.a]).sort((x, y) => y.n - x.n);
+
+            const sec = t => `<div style="font-size:12px; font-weight:900; color:#0f172a; margin:12px 0 6px;">${t}</div>`;
+            let html = `<div style="background:#0f172a; color:#fbbf24; border-radius:12px; padding:9px 11px; font-size:12px; font-weight:900; line-height:1.7;">
+                إعلانات: ${rows.length} • اتفاق مسجل: ${agreed} • نقلات تمت: ${doneList.length}
+            </div>`;
+
+            // أعلى الخطوط
+            html += sec("🛣️ أعلى الخطوط حركة (من ← إلى)");
+            html += top.map(r => `
+                <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#0f172a;">
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(r.from)} ← ${esc(r.to)}</span>
+                    <b style="white-space:nowrap;">${r.n}${r.done ? " • تمت " + r.done : ""}</b>
+                </div>${aBar(r.n, maxRoute, "#f59e0b")}`).join("");
+
+            // نوع البضاعة
+            html += sec("📦 نوع البضاعة");
+            html += cargos.map(c => `
+                <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#0f172a;">
+                    <span>${esc(c.name)}</span><b>${c.n}</b>
+                </div>${aBar(c.n, maxCargo, "#0ea5e9")}`).join("");
+
+            // أيام
+            html += sec("📅 أيام النشر (والإتمام)");
+            html += `<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px;">` +
+                DAY_NAMES.map((d, i) => `<div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:9px; padding:5px 4px; text-align:center; font-size:11px; color:#0f172a;">
+                    <div style="font-weight:900;">${d}</div>
+                    <div style="color:#475569;">${dayPosted[i]}${dayDone[i] ? " / " + dayDone[i] : ""}</div>
+                </div>`).join("") + `</div>`;
+
+            // ساعات
+            html += sec("🕐 الساعات");
+            html += `<div style="font-size:12px; color:#0f172a; line-height:1.8;">
+                <div>النشر: <b>${hourLine(hourPosted)}</b></div>
+                <div>الإتمام: <b>${hourLine(hourDone)}</b></div>
+            </div>`;
+
+            // اتجاه واحد
+            html += sec("⚠️ خط شغال في اتجاه واحد ومفيش راجع");
+            html += oneWay.length
+                ? `<div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:12px; padding:9px 11px; font-size:12px; font-weight:900; color:#92400e; line-height:1.7;">
+                    ${esc(oneWay[0].from)} ← ${esc(oneWay[0].to)} — ${oneWay[0].n} نقلة ومفيش ولا نقلة راجعة على نفس الخط.
+                    <div style="font-weight:800; color:#78350f; margin-top:3px;">الخط ده محتاج تسويق في الاتجاه الراجع.</div>
+                </div>`
+                : `<div style="font-size:12px; color:#475569;">مفيش خط اتجاه واحد لحد دلوقتي.</div>`;
+
+            // خطوط متكررة
+            html += sec("🔁 خطوط بتتكرر");
+            html += repeat.length
+                ? `<div style="font-size:12px; color:#0f172a; line-height:1.8;">${repeat.slice(0, 4).map(r => `${esc(r.from)} ← ${esc(r.to)} <b>${r.n}</b>`).join(" • ")}</div>`
+                : `<div style="font-size:12px; color:#475569;">لسه مفيش خط اتكرر — كل خط نقلة واحدة.</div>`;
+
+            box.innerHTML = html;
         }
 
         function renderAdminItems() {
