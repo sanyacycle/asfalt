@@ -2262,7 +2262,7 @@
         }
 
         function ensureLogsListener() {
-            if (logsListening) return;
+            if (logsListening || !logsRef) return;
             logsListening = true;
             logsRef.limitToLast(MAX_LOGS).on("value", snap => {
                 errorLogs = snap.val() || {};
