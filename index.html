@@ -557,6 +557,16 @@
             </div>
 
             <div class="field">
+                <label>عندك مساحة فاضية قد إيه؟</label>
+                <div class="choice-group" id="dLoadChoices">
+                    <button type="button" class="choice-btn active" onclick="selectDriverLoad('كامل', this)">كامل</button>
+                    <button type="button" class="choice-btn" onclick="selectDriverLoad('نص', this)">نص</button>
+                    <button type="button" class="choice-btn" onclick="selectDriverLoad('حتة ع الماشي', this)">حتة ع الماشي</button>
+                </div>
+                <div class="chip-note">نص أو حتة معناها إن عندك مساحة تقدر تشيل حمولة تانية في نفس المشوار.</div>
+            </div>
+
+            <div class="field">
                 <label>امتى هيتحرك أو راجع فاضي امتى؟</label>
                 <div class="choice-group" id="dWhenChoices">
                     <button type="button" class="choice-btn active" onclick="selectDriverWhen('الآن', this)">الآن</button>
@@ -1107,6 +1117,7 @@
 
         let currentPage = "driver"; // 'driver' or 'cargo'
         let dCar = "جامبو";
+        let dLoad = "كامل";
         let dWhen = "الآن";
         let cGoods = "خضار وفاكهة";
         let cLoad = "كامل";
@@ -1348,6 +1359,12 @@
         function selectDriverCar(val, btn) {
             dCar = val;
             document.querySelectorAll("#dCarChoices .choice-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        }
+
+        function selectDriverLoad(val, btn) {
+            dLoad = val;
+            document.querySelectorAll("#dLoadChoices .choice-btn").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
         }
 
@@ -1742,6 +1759,7 @@
                 postType: "driver",
                 goods: `رحلة ${dWhen}`,
                 carType: dCar,
+                loadSize: dLoad,
                 when: dWhen,
                 from: from,
                 to: to,
@@ -2172,6 +2190,7 @@
             if (side === "driver") {
                 showPage("driver");
                 pickChoice("#dCarChoices", l.carType);
+                pickChoice("#dLoadChoices", l.loadSize || "كامل");
                 document.getElementById("dLocInput").value = l.from || "";
                 document.getElementById("dFromInput").value = l.from || "";
                 document.getElementById("dToInput").value = l.to || "";
@@ -2551,7 +2570,7 @@
         const LOAD_SIZES = ["كامل", "نص", "حتة ع الماشي", "غير محدد"];
 
         function loadSizeOf(l) {
-            if (!l || l.postType !== "cargo") return "";
+            if (!l) return "";
             const raw = normalizeAr(l.loadSize || "");
             if (!raw) return "غير محدد";
             for (let i = 0; i < LOAD_SIZES.length; i++) {
@@ -2662,14 +2681,14 @@
                 </div>${aBar(r.n, maxRoute, "#f59e0b")}`).join("");
 
             // نوع البضاعة
-            html += sec("🚚 حجم الحمولة");
+            html += sec("🚚 حجم الحمولة / المساحة الفاضية");
             html += sizes.map(c => `
                 <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#0f172a;">
                     <span>${esc(c.name)}</span><b>${c.n}</b>
                 </div>${aBar(c.n, maxSize, "#a855f7")}`).join("");
 
             if (partRoutes.length) {
-                html += sec("🚚 خطوط فيها حمولات جزئية (نص / حتة)");
+                html += sec("🚚 خطوط فيها نص أو حتة (حمولة أو عربية)");
                 html += partRoutes.slice(0, 4).map(r => `
                     <div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#0f172a;">
                         <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(r.from)} ← ${esc(r.to)}</span>
