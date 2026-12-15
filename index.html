@@ -1112,6 +1112,7 @@
         const listingsRef = db.ref(ROOT + "/listings");
         const threadsRef = db.ref(ROOT + "/threads");
         const requestsRef = db.ref(ROOT + "/reveal_requests");
+        const claimsRef = db.ref(ROOT + "/claims");   // طلبات فتح الأرقام — مكان واحد يشوفه الأدمن من أي موبايل
         let logsRef = null;   // /asfalt/logs/<uid> — كل جهاز بيقرا سجله هو بس
 
         // ---------- التقاط الأخطاء: صامت تماماً، مفيش أي حاجة بتظهر للمستخدم ----------
@@ -1176,6 +1177,8 @@
         let listings = [];
         let allThreads = {};
         let revealRequests = {};
+        let claims = {};
+        let claimsListening = false;
         let logs = JSON.parse(localStorage.getItem("aswad_logs_v3") || "[]");
 
         let currentPage = "driver"; // 'driver' or 'cargo'
@@ -1289,10 +1292,6 @@
             if (realtimeStarted || !MY_ID) return;
             realtimeStarted = true;
             logsRef = db.ref(ROOT + "/logs/" + MY_ID);
-            requestsRef.child(MY_ID).on("value", snap => {
-                revealRequests = snap.val() || {};
-                if (adminOpen()) { renderAdminRequests(); renderHealth(); }
-            }, () => {});
             syncThreadSubs();
         }
 
@@ -2321,15 +2320,21 @@
                 consent: "موافق قانونياً ✅"
             });
 
-            // في Firebase: طلب من غير أي رقم، عشان الإدارة تشوفه من أي موبايل
-            const rid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-            requestsRef.child(MY_ID).child(rid).set({
+            // في Firebase: الطلب بيروح لمكان مشترك الإدارة بتقراه من أي موبايل — ومن غير أي رقم
+            const rid = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            claimsRef.child(rid).set({
                 listingId: currentThread.listingId,
                 responderId: currentThread.responderId,
                 by: currentThread.role,
+                byId: MY_ID,
+                ownerId: l.ownerId || null,
                 amount: amount,
                 route: `${l.from} ← ${l.to}`,
-                at: firebase.database.ServerValue.TIMESTAMP
+                from: l.from || "",
+                to: l.to || "",
+                postType: l.postType || "",
+                at: firebase.database.ServerValue.TIMESTAMP,
+                paid: false
             }).catch(() => {});
 
             threadRef.child("meta").update({
@@ -2425,6 +2430,15 @@
             return !!m && m.classList.contains("open");
         }
 
+        function ensureClaimsListener() {
+            if (claimsListening) return;
+            claimsListening = true;
+            claimsRef.on("value", snap => {
+                claims = snap.val() || {};
+                if (adminOpen()) renderAdminRequests();
+            }, () => {});
+        }
+
         function ensureLogsListener() {
             if (logsListening || !logsRef) return;
             logsListening = true;
@@ -2455,7 +2469,7 @@
                 conversations: conversations,
                 openConversations: openConversations,
                 agreed: agreed,
-                revealRequests: Object.keys(revealRequests).length,
+                revealRequests: Object.keys(claims).length,
                 errors: Object.keys(errorLogs).filter(k => String((errorLogs[k] || {}).kind || "").indexOf("blocked_") !== 0).length,
                 blocked: Object.keys(errorLogs).filter(k => String((errorLogs[k] || {}).kind || "").indexOf("blocked_") === 0).length
             };
@@ -2604,6 +2618,7 @@
             document.getElementById("admInsta").value = localStorage.getItem("aswad_insta") || "asphalt@instapay";
             document.getElementById("admHook").value = localStorage.getItem("aswad_webhook") || SHEET_HOOK || "";
             ensureLogsListener();
+            ensureClaimsListener();
             renderAdminInsights();
             renderAdminAnalysis();
             renderHealth();
@@ -2834,22 +2849,42 @@
         function renderAdminRequests() {
             const box = document.getElementById("admRequestsList");
             if (!box) return;
-            const rows = Object.keys(revealRequests)
-                .map(k => Object.assign({ id: k }, revealRequests[k]))
+            const rows = Object.keys(claims)
+                .map(k => Object.assign({ id: k }, claims[k]))
                 .sort((a, b) => (b.at || 0) - (a.at || 0))
-                .slice(0, 20);
-            const note = `<div style="font-size:11px; font-weight:800; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:7px 9px; margin-bottom:8px;">📄 رقم الموبايل نفسه في شيت جوجل، مش هنا. طابق الطلب بالخط والوقت.</div>`;
+                .slice(0, 30);
+            const note = `<div style="font-size:11px; font-weight:800; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:7px 9px; margin-bottom:8px;">📄 رقم الموبايل نفسه مش هنا ولا في أي مكان في التطبيق. الطلب بيوصلك من أي موبايل، وبتعلّم الدفع بإيدك بعد ما تتأكد منه على واتساب.</div>`;
             if (rows.length === 0) {
                 box.innerHTML = note + '<div style="font-size:12px; font-weight:700; color:#475569;">مفيش طلبات فتح أرقام لسه.</div>';
                 return;
             }
-            box.innerHTML = note + rows.map(r => `
-                <div style="padding:6px 0; border-bottom:1px solid #e2e8f0; font-size:12px;">
-                    <div><b>${esc(r.route || "")}</b></div>
-                    <div style="color:#475569; font-weight:800;">${esc(r.by === "owner" ? "طلب من صاحب الإعلان" : "طلب من الطرف التاني")} • ${fmtPrice(r.amount)} ج.م</div>
-                    <div style="color:#64748b; font-weight:700;">${esc(fmtDateTime(r.at))} • إعلان ${esc(String(r.listingId || "").slice(0, 8))} • محادثة ${esc(String(r.responderId || "").slice(0, 8))}</div>
+            const unpaid = rows.filter(r => !r.paid).length;
+            box.innerHTML = note + `<div style="font-size:11px; font-weight:900; color:#0f172a; margin-bottom:6px;">مستني دفع: ${unpaid} • متأكد: ${rows.length - unpaid}</div>` + rows.map(r => `
+                <div style="padding:8px 0; border-bottom:1px solid #e2e8f0; font-size:12px;">
+                    <div><b>${esc(r.route || "")}</b> <span style="color:#64748b; font-weight:800;">• ${fmtPrice(r.amount)} ج.م</span></div>
+                    <div style="color:#475569; font-weight:800;">${esc(r.by === "owner" ? "الطلب من صاحب الإعلان" : "الطلب من الطرف التاني")}${r.postType === "driver" ? " • إعلان سائق" : (r.postType === "cargo" ? " • إعلان بضاعة" : "")}</div>
+                    <div style="color:#64748b; font-weight:700;">${esc(fmtDateTime(r.at))} • صاحب الإعلان ${esc(String(r.ownerId || "-").slice(0, 8))} • الطرف التاني ${esc(String(r.responderId || "-").slice(0, 8))}</div>
+                    <div style="margin-top:5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        ${r.paid
+                            ? `<span style="background:#dcfce7; border:1px solid #6ee7b7; color:#065f46; font-weight:900; border-radius:99px; padding:3px 9px;">اتأكد الدفع ✅ ${esc(fmtDateTime(r.paidAt))}</span>
+                               <button type="button" style="background:#f8fafc; border:1px solid #cbd5e1; color:#334155; border-radius:9px; padding:5px 9px; font-family:inherit; font-size:11px; font-weight:900; cursor:pointer;" onclick="markClaimPaid('${esc(r.id)}', false)">رجّعها مش مدفوعة</button>`
+                            : `<span style="background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-weight:900; border-radius:99px; padding:3px 9px;">لسه مدفعش</span>
+                               <button type="button" style="background:#059669; border:none; color:#ffffff; border-radius:9px; padding:6px 10px; font-family:inherit; font-size:11px; font-weight:900; cursor:pointer;" onclick="markClaimPaid('${esc(r.id)}', true)">اتأكد الدفع ✅</button>`}
+                    </div>
                 </div>
             `).join("");
+        }
+
+        function markClaimPaid(rid, paid) {
+            if (!rid) return;
+            claimsRef.child(rid).update({
+                paid: !!paid,
+                paidAt: paid ? firebase.database.ServerValue.TIMESTAMP : null,
+                markedBy: MY_ID
+            }).then(() => {
+                toast(paid ? "اتسجل إنه دفع ✅" : "رجعت لسه مدفعش");
+                if (adminOpen()) renderAdminRequests();
+            }).catch(() => alert("⚠️ مفيش اتصال — الحالة ماتسجلتش."));
         }
 
         function saveAdminSettings() {
