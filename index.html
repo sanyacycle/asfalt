@@ -42,6 +42,12 @@
             font-weight: 800;
             color: #78350f;
         }
+        .quick-replies { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+        .qr-chip {
+            background: #f1f5f9; border: 1.5px solid #cbd5e1; color: #0f172a;
+            border-radius: 99px; padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
+        }
+        .qr-chip:active { background: #fef3c7; border-color: #f59e0b; }
         .install-icon { width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0; display: block; }
         .share-btn {
             background: #0f172a; color: #fbbf24; border: none; width: 32px; height: 32px; border-radius: 9px;
@@ -1955,6 +1961,12 @@
 
                 <div class="field">
                     <label>ابعت رسالة للطرف التاني:</label>
+                    <div class="quick-replies" id="quickReplies">
+                        <button type="button" class="qr-chip" onclick="sendQuick('موافق')">موافق</button>
+                        <button type="button" class="qr-chip" onclick="sendQuick('غالي')">غالي</button>
+                        <button type="button" class="qr-chip" onclick="sendQuick('آخرك كام؟')">آخرك كام؟</button>
+                        <button type="button" class="qr-chip" onclick="sendQuick('الحمولة إيه؟')">الحمولة إيه؟</button>
+                    </div>
                     <div class="chat-input-row">
                         <input type="text" id="chatText" maxlength="500" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage();}">
                         <button type="button" class="btn-nego" onclick="sendChatMessage()">إرسال</button>
@@ -2134,6 +2146,14 @@
             }
             hideChatBlock();
             pushThreadMessage({ kind: "msg", text: text }).then(ok => { if (ok) inp.value = ""; });
+        }
+
+        function sendQuick(text) {
+            if (!currentThread || !currentThread.responderId) { alert("افتح المحادثة الأول."); return; }
+            const mod = moderateText(text);
+            if (mod.blocked) { showChatBlock(mod.kind); logBlocked(mod.kind, text); return; }
+            hideChatBlock();
+            pushThreadMessage({ kind: "msg", text: text });
         }
 
         function sendChatOffer() {
