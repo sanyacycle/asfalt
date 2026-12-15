@@ -11,6 +11,9 @@
     <meta name="keywords" content="راجع فاضي, سواقين جامبو, سواقين ثلاجات, عربيات ثلاجة, سواقين صندوق, صندوق مقفول, سواقين ربع نقل, دبابة, نقل بضائع, رحلة عودة, نقل عفش وأجهزة, القاهرة, الإسكندرية, المنوفية, الغردقة, الفيوم, سوهاج, الإسماعيلية, السويس, الدلتا, الصعيد">
     <title>أسود الأسفلت | مشوارك ما يرجعش فاضي</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -38,6 +41,15 @@
             font-size: 12px;
             font-weight: 800;
             color: #78350f;
+        }
+        .install-icon { width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0; display: block; }
+        .share-btn {
+            background: #0f172a; color: #fbbf24; border: none; width: 32px; height: 32px; border-radius: 9px;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0;
+        }
+        .share-link-btn {
+            width: 100%; background: #0f172a; color: #fbbf24; border: none; border-radius: 12px;
+            padding: 12px; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer; margin-bottom: 8px;
         }
         .install-btn {
             background: #0f172a;
@@ -490,8 +502,12 @@
 
     <!-- Top App Install Banner -->
     <div class="install-bar" id="installBar">
-        <span id="installLabel">📲 نزّل تطبيق «أسود الأسفلت» بأيقونته على موبايلك ببلاش</span>
+        <img class="install-icon" src="./icon-192.png" alt="أسود الأسفلت" width="36" height="36">
+        <span id="installLabel">نزّل «أسود الأسفلت» على موبايلك ببلاش</span>
         <button class="install-btn" id="installBtn" onclick="installApp()">تثبيت التطبيق</button>
+        <button class="share-btn" id="shareBtn" onclick="openShare()" aria-label="شارك التطبيق" title="شارك التطبيق">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:15px;height:15px;"><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.1c.6.5 1.3.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.4 9.3 6.7 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.7 0 1.4-.3 2-.8l7.1 4.2c-.1.2-.1.5-.1.7 0 1.6 1.3 2.9 3 2.9s3-1.3 3-3-1.3-2.9-3-2.9z"/></svg>
+        </button>
     </div>
 
     <!-- Header -->
@@ -736,6 +752,27 @@
     </div>
 
     <!-- =======================================================
+         MODAL: Share the app (QR + copy link + native share)
+         ======================================================= -->
+    <div id="shareModal" class="modal">
+        <div class="modal-card">
+            <button class="x-btn" onclick="closeModal('shareModal')">&times;</button>
+            <h3 style="margin:0 0 4px; font-size:18px; font-weight:900;">📤 شارك التطبيق</h3>
+            <div style="font-size:11px; font-weight:700; color:#64748b; margin-bottom:10px;">اللينك العام للتطبيق بس — مفيش أي بيانات شخصية.</div>
+            <div style="text-align:center; margin-bottom:10px;">
+                <img id="shareQr" src="./qr.png" alt="QR كود أسود الأسفلت" width="260" height="260"
+                     style="width:100%; max-width:260px; height:auto; border:1.5px solid #cbd5e1; border-radius:14px; background:#ffffff; padding:6px;">
+            </div>
+            <div style="font-size:12px; font-weight:800; color:#475569; text-align:center; margin-bottom:12px; line-height:1.7;">
+                صوّر الكود بكاميرا الموبايل التاني — التطبيق هيفتح على طول.
+            </div>
+            <div style="font-size:11px; font-weight:800; color:#0f172a; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; margin-bottom:10px; direction:ltr; text-align:center; word-break:break-all;" id="shareUrlText">https://sanyacycle.github.io/asfalt/</div>
+            <button type="button" class="share-link-btn" onclick="copyShareLink()">انسخ اللينك</button>
+            <button type="button" class="share-link-btn" id="shareNativeBtn" style="background:#25D366; color:#0b3d20;" onclick="shareApp()">شارك من موبايلك</button>
+        </div>
+    </div>
+
+    <!-- =======================================================
          MODAL 2: Legal Terms
          ======================================================= -->
     <div id="legalModal" class="modal">
@@ -862,6 +899,8 @@
     <script>
         // Custom SVG App Icon + PWA Manifest so when saved to phone home screen it shows a crisp app icon
         (function setupAppIconAndPWA() {
+            // الـ manifest والأيقونات بقوا ملفات ثابتة في الريبو (manifest.webmanifest + icon-*.png).
+            // الكود القديم اللي كان بيبني manifest وهمي محفوظ هنا كخطة بديلة بس لو الملف مش موجود.
             const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
                 <rect width="512" height="512" rx="115" fill="#0f172a"/>
                 <rect x="20" y="20" width="472" height="472" rx="98" fill="none" stroke="#f59e0b" stroke-width="14"/>
@@ -871,16 +910,7 @@
                 <path d="M110 416h292" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-dasharray="36 22"/>
             </svg>`;
             const iconDataUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgIcon)));
-
-            const fav = document.createElement("link");
-            fav.rel = "icon";
-            fav.href = iconDataUrl;
-            document.head.appendChild(fav);
-
-            const appleTouch = document.createElement("link");
-            appleTouch.rel = "apple-touch-icon";
-            appleTouch.href = iconDataUrl;
-            document.head.appendChild(appleTouch);
+            const appleTouch = document.querySelector('link[rel="apple-touch-icon"]') || document.createElement("link");
 
             // أيقونات PNG حقيقية للـ manifest، مرسومة من نفس شعار العربية
             function pngIcon(size, padRatio) {
@@ -931,22 +961,27 @@
                 document.head.appendChild(mLink);
             }
 
-            Promise.all([pngIcon(192, 0.06), pngIcon(512, 0.06), pngIcon(512, 0.22)]).then((res) => {
-                const p192 = res[0], p512 = res[1], pMask = res[2];
-                let icons = [];
-                if (p192) icons.push({ src: p192, sizes: "192x192", type: "image/png", purpose: "any" });
-                if (p512) icons.push({ src: p512, sizes: "512x512", type: "image/png", purpose: "any" });
-                if (pMask) icons.push({ src: pMask, sizes: "512x512", type: "image/png", purpose: "maskable" });
-                if (icons.length < 2) {
-                    icons = [
-                        { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
-                        { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
-                    ];
-                }
-                attachManifest(JSON.stringify(buildManifest(icons)));
-                if (p192) appleTouch.href = p192;
-                updateInstallUI();
-            });
+            // خطة بديلة: لو manifest.webmanifest مش موجود، ابني manifest مؤقت من نفس الشعار
+            function fallbackManifest() {
+                Promise.all([pngIcon(192, 0.06), pngIcon(512, 0.06), pngIcon(512, 0.22)]).then((res) => {
+                    const p192 = res[0], p512 = res[1], pMask = res[2];
+                    let icons = [];
+                    if (p192) icons.push({ src: p192, sizes: "192x192", type: "image/png", purpose: "any" });
+                    if (p512) icons.push({ src: p512, sizes: "512x512", type: "image/png", purpose: "any" });
+                    if (pMask) icons.push({ src: pMask, sizes: "512x512", type: "image/png", purpose: "maskable" });
+                    if (icons.length < 2) {
+                        icons = [
+                            { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+                            { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
+                        ];
+                    }
+                    if (!document.querySelector('link[rel="manifest"]')) attachManifest(JSON.stringify(buildManifest(icons)));
+                    updateInstallUI();
+                });
+            }
+            fetch("./manifest.webmanifest", { cache: "no-store" })
+                .then((r) => { if (!r.ok) fallbackManifest(); else updateInstallUI(); })
+                .catch(() => fallbackManifest());
 
             // service worker: بيفتح التطبيق من غير نت
             if ("serviceWorker" in navigator && location.protocol !== "file:") {
@@ -984,9 +1019,10 @@
             const label = document.getElementById("installLabel");
             const status = document.getElementById("healthInstall");
             const installed = isStandalone();
+            const canPrompt = !!window.deferredPWAPrompt;
             if (bar) bar.style.display = installed ? "none" : "flex";
-            if (btn) btn.textContent = installed ? "متثبت ✅" : "تثبيت التطبيق";
-            if (label && installed) label.textContent = "📲 التطبيق متثبت على الموبايل ده";
+            if (btn) btn.textContent = installed ? "متثبت ✅" : (canPrompt ? "تثبيت التطبيق" : "تثبيت من قائمة المتصفح ⋮");
+            if (label && installed) label.textContent = "التطبيق متثبت على الموبايل ده";
             if (status) status.textContent = "📲 التطبيق على الموبايل ده: " + (installed ? "متثبت ✅" : "مش متثبت");
         }
 
@@ -1018,14 +1054,22 @@
 
         function installApp() {
             if (isStandalone()) {
-                alert("التطبيق متثبت على الموبايل ده بالفعل ✅");
+                toast("التطبيق متثبت على الموبايل ده بالفعل ✅");
                 return;
             }
+            // الزرار بيشغّل نافذة التثبيت بتاعة المتصفح فوراً لو المتصفح سامح.
+            // مفيش موقع يقدر يثبت نفسه من غير تأكيد المتصفح نفسه.
             if (window.deferredPWAPrompt) {
                 const p = window.deferredPWAPrompt;
                 window.deferredPWAPrompt = null;
-                p.prompt();
-                if (p.userChoice && p.userChoice.then) p.userChoice.then(() => updateInstallUI()).catch(() => {});
+                try { p.prompt(); } catch (e) {}
+                if (p.userChoice && p.userChoice.then) {
+                    p.userChoice.then((c) => {
+                        if (c && c.outcome === "accepted") window.__asfaltInstalled = true;
+                        updateInstallUI();
+                    }).catch(() => updateInstallUI());
+                }
+                updateInstallUI();
                 return;
             }
             showInstallSteps();
@@ -2848,6 +2892,51 @@ function generateWeeklyReport() {
             a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
             a.download = "aswad_alasfalt_data.csv";
             a.click();
+        }
+
+        // =====================================================================
+        //  المشاركة: QR + نسخ اللينك + مشاركة الموبايل
+        // =====================================================================
+        const APP_URL = "https://sanyacycle.github.io/asfalt/";
+
+        function openShare() {
+            const nativeBtn = document.getElementById("shareNativeBtn");
+            if (nativeBtn) {
+                nativeBtn.textContent = (navigator.share && window.isSecureContext) ? "شارك من موبايلك" : "شارك على واتساب";
+            }
+            openModal("shareModal");
+        }
+
+        function copyShareLink() {
+            const done = () => toast("اتنسخ ✅ — الصق اللينك في أي مكان");
+            const fallback = () => {
+                try {
+                    const ta = document.createElement("textarea");
+                    ta.value = APP_URL;
+                    ta.setAttribute("readonly", "");
+                    ta.style.position = "fixed";
+                    ta.style.top = "-1000px";
+                    document.body.appendChild(ta);
+                    ta.select();
+                    const ok = document.execCommand("copy");
+                    document.body.removeChild(ta);
+                    if (ok) done(); else toast("علّم على اللينك وانسخه بإيدك");
+                } catch (e) { toast("علّم على اللينك وانسخه بإيدك"); }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(APP_URL).then(done).catch(fallback);
+            } else {
+                fallback();
+            }
+        }
+
+        function shareApp() {
+            const text = "أسود الأسفلت — مشوارك ما يرجعش فاضي";
+            if (navigator.share && window.isSecureContext) {
+                navigator.share({ title: "أسود الأسفلت", text: text, url: APP_URL }).catch(() => {});
+                return;
+            }
+            window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + APP_URL), "_blank");
         }
 
         function openModal(id) { document.getElementById(id).classList.add("open"); }
