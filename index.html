@@ -102,6 +102,13 @@
         .brand-title { font-size: 20px; font-weight: 900; margin: 0; color: #0f172a; }
         .ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; flex-shrink: 0; }
         .brand-app-icon .ico { width: 22px; height: 22px; vertical-align: 0; }
+        .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .share-head-btn {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: #0f172a; color: #fbbf24; border: none; border-radius: 10px;
+            padding: 7px 9px; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
+        }
+        .share-head-btn svg { width: 13px; height: 13px; }
         .legal-link {
             background: #f8fafc;
             border: 1px solid #cbd5e1;
@@ -519,7 +526,13 @@
                     <h1 class="brand-title">أسود الأسفلت</h1>
                 </div>
             </div>
-            <button class="legal-link" onclick="openModal('legalModal')">الشروط والأمان</button>
+            <div class="header-actions">
+                <button class="share-head-btn" id="shareHeadBtn" onclick="openShare()" aria-label="شارك التطبيق" title="شارك التطبيق">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.1c.6.5 1.3.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.4 9.3 6.7 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.7 0 1.4-.3 2-.8l7.1 4.2c-.1.2-.1.5-.1.7 0 1.6 1.3 2.9 3 2.9s3-1.3 3-3-1.3-2.9-3-2.9z"/></svg>
+                    <span>شارك</span>
+                </button>
+                <button class="legal-link" onclick="openModal('legalModal')">الشروط والأمان</button>
+            </div>
         </div>
     </header>
 
